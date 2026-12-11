@@ -75,20 +75,31 @@ function analyzeQuery(
   const lowerQuery = query.toLowerCase()
   const matchedIssues: string[] = []
 
-  // Simple keyword matching
-  Object.keys(AI_KNOWLEDGE_BASE).forEach(issue => {
-    const keywords = issue.split('-')
-    if (keywords.some(k => lowerQuery.includes(k)) || lowerQuery.includes(issue)) {
+  const ISSUE_KEYWORDS: Record<keyof typeof AI_KNOWLEDGE_BASE, string[]> = {
+    'micro-freeze': ['micro-freeze', 'micro freeze', 'freeze', 'gele', 'bloque', 'drop', '1v1'],
+    'high-ping': ['ping', 'latence reseau', 'ms', 'serveur', 'connexion', 'reseau', 'wifi'],
+    'low-fps': ['fps', 'image', 'fluide', 'fluidite', 'nvidia', 'gpu', 'carte graphique', 'bas'],
+    'input-lag': ['input lag', 'input-lag', 'latence', 'souris', 'clavier', 'retard', 'delai', 'clic'],
+    'stutter': ['stutter', 'saccade', 'saccades', 'rame', 'ralentissement', 'timer'],
+    'cpu-usage': ['cpu', 'processeur', '100%', 'ventilateur', 'chauffe', 'tache', 'background'],
+    'packet-loss': ['packet', 'paquet', 'loss', 'perte', 'deco', 'instable'],
+    'crash': ['crash', 'bsod', 'ecran bleu', 'plante', 'redemarre', 'reboot'],
+  }
+
+  const normalizedQuery = lowerQuery.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  ;(Object.keys(ISSUE_KEYWORDS) as (keyof typeof AI_KNOWLEDGE_BASE)[]).forEach(issue => {
+    if (ISSUE_KEYWORDS[issue].some(k => normalizedQuery.includes(k))) {
       matchedIssues.push(issue)
     }
   })
 
   // Additional context-based matching
-  if (context?.gpu?.toLowerCase().includes('nvidia') && (lowerQuery.includes('lag') || lowerQuery.includes('latence'))) {
+  if (context?.gpu?.toLowerCase().includes('nvidia') && (normalizedQuery.includes('lag') || normalizedQuery.includes('latence'))) {
     if (!matchedIssues.includes('input-lag')) matchedIssues.push('input-lag')
   }
 
-  if (context?.ram && parseInt(context.ram) >= 32 && lowerQuery.includes('stutter')) {
+  const ramNum = typeof context?.ram === 'string' ? parseInt(context.ram.match(/\d+/)?.[0] || '0', 10) : 0
+  if (ramNum >= 32 && (normalizedQuery.includes('stutter') || normalizedQuery.includes('saccade'))) {
     if (!matchedIssues.includes('stutter')) matchedIssues.push('stutter')
   }
 

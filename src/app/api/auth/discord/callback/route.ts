@@ -91,6 +91,8 @@ export async function GET(request: NextRequest) {
         },
       })
 
+      const linkBack = safeRedirect(stateData.redirect) ?? '/'
+      if (linkBack !== '/') return NextResponse.redirect(new URL(linkBack, origin).toString())
       return redirectWith(origin, '/', { verified: 'discord' })
     }
 
@@ -139,9 +141,9 @@ export async function GET(request: NextRequest) {
           },
         })
       }
-    }
-    else if (!user.discordVerifiedAt) {
-      // 2c. Compte existant retrouvé par email mais jamais vérifié Discord
+    } else {
+      // 2c. Compte déjà lié : resynchronise toujours pseudo / nom / avatar Discord
+      // (essentiel si le client change de pseudo Discord utilisé en note de paiement).
       user = await prisma.user.update({
         where: { id: user.id },
         data: {
@@ -149,7 +151,7 @@ export async function GET(request: NextRequest) {
           discordUsername: profile.username,
           discordGlobalName: profile.globalName,
           discordAvatar: profile.avatar,
-          discordVerifiedAt: new Date(),
+          discordVerifiedAt: user.discordVerifiedAt ?? new Date(),
         },
       })
     }

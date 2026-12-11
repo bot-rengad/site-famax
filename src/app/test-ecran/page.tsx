@@ -102,6 +102,7 @@ export default function TestEcranPage() {
     running: true,
     speed: 960,
     hz: null as number | null,
+    trackW: 800,
     // Vérification honnête : changements de position réels par ligne et par seconde
     lastQ: [-1, -1, -1],
     counts: [0, 0, 0],
@@ -148,7 +149,7 @@ export default function TestEcranPage() {
 
     const drawGraph = () => {
       const canvas = graphRef.current
-      if (!canvas) return
+      if (!canvas || canvas.offsetParent === null) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       const W = canvas.width
@@ -173,6 +174,17 @@ export default function TestEcranPage() {
       })
     }
 
+    // Cache la largeur de piste via ResizeObserver (évite un layout reflow à chaque frame rAF)
+    const trackParent = rowRefs.current[0]?.parentElement
+    if (trackParent) s.trackW = trackParent.clientWidth || 800
+    const ro = trackParent
+      ? new ResizeObserver(entries => {
+          const w = entries[0]?.contentRect.width
+          if (w) s.trackW = w
+        })
+      : null
+    if (ro && trackParent) ro.observe(trackParent)
+
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       const dtMs = now - s.last
@@ -182,8 +194,7 @@ export default function TestEcranPage() {
 
       // Chaque ligne avance par pas de 1/fps : ÷4 saccade, natif est fluide.
       // Le -50% vertical est inclus ici (le transform inline écrase la classe).
-      const trackW = rowRefs.current[0]?.parentElement?.clientWidth ?? 800
-      const span = trackW + 160
+      const span = s.trackW + 160
       const b = s.hz ?? 60
       const list = [b, b / 2, b / 4]
       list.forEach((fps, i) => {
@@ -236,7 +247,10 @@ export default function TestEcranPage() {
       }
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro?.disconnect()
+    }
   }, [])
 
   return (
@@ -276,16 +290,16 @@ export default function TestEcranPage() {
             >
               <Starfield driftRef={el => { driftRefs.current[i] = el }} />
               {/* Gros fps à gauche, comme UFO test */}
-              <span className="absolute left-5 top-1/2 -translate-y-1/2 text-[20px] font-extrabold tracking-tight text-white/90 [text-shadow:0_0_12px_rgba(0,0,0,0.9)]">
+              <span className="absolute left-5 top-1/2 -translate-y-1/2 font-mono text-[20px] font-extrabold tracking-tight tabular-nums text-white/90 [text-shadow:0_0_12px_rgba(0,0,0,0.9)]">
                 {Math.round(row.fps)} <span className="text-[14px] font-bold">fps</span>
               </span>
               <span className={cn(
                 'absolute left-5 top-2.5 z-10 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em]',
-                row.hot ? 'bg-fmx-red text-white' : 'border border-white/10 bg-black/60 text-fmx-gray'
+                row.hot ? 'bg-fmx-red text-white shadow-[0_0_16px_rgba(255,26,26,0.4)]' : 'border border-white/10 bg-black/70 text-fmx-gray'
               )}>
                 {row.label}
               </span>
-              <span className="absolute right-5 top-2.5 z-10 rounded-full border border-white/10 bg-black/60 px-3 py-1 font-mono text-[11px] font-bold text-green-400">
+              <span className="absolute right-5 top-2.5 z-10 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-[11px] font-bold tabular-nums text-green-400">
                 {rates[i] != null ? `${rates[i]} Hz réels` : 'mesure…'}
               </span>
               <div
@@ -349,10 +363,10 @@ export default function TestEcranPage() {
             { label: 'Pire 1%', value: stats.low1Ms ? `${stats.low1Ms} ms` : '—', sub: 'pics de saccade' },
             { label: 'Frames sautées', value: `${stats.dropped}`, sub: stats.dropped === 0 ? 'aucune' : 'saccades vues' },
           ].map(c => (
-            <div key={c.label} className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-2 py-1.5 text-center">
-              <div className="text-[9px] uppercase tracking-wider text-fmx-gray">{c.label}</div>
-              <div className="text-[17px] font-extrabold leading-tight text-white">{c.value}</div>
-              <div className="text-[9px] text-fmx-gray">{c.sub}</div>
+            <div key={c.label} className="rounded-xl border border-white/[0.09] bg-[#101014] px-2.5 py-2 text-center">
+              <div className="text-[9.5px] font-bold uppercase tracking-wider text-fmx-gray">{c.label}</div>
+              <div className="font-mono text-[17px] font-extrabold leading-tight tabular-nums text-white">{c.value}</div>
+              <div className="text-[9.5px] tabular-nums text-fmx-gray">{c.sub}</div>
             </div>
           ))}
         </div>

@@ -1,22 +1,21 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef, Fragment } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import Link from 'next/link'
 import {
   Users, ShoppingCart, Euro, TrendingUp,
-  Ban, CheckCircle2, Trash2,
-  UserCheck, UserX, MessageSquare, RefreshCw,
-  UsersRound, ChevronDown, ChevronUp,
+  Ban, CheckCircle2, Trash2, Copy, Check,
+  UserCheck, UserX, RefreshCw, ExternalLink,
+  UsersRound, ChevronDown, ChevronUp, Sparkles,
 } from 'lucide-react'
 import { cn } from '@/lib/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
-import { OrderChat } from '@/components/orders/OrderChat'
 import { toast } from 'react-hot-toast'
 import { packName } from '@/types'
+import { DISCORD_INVITE } from '@/lib/payment-info'
 
-// ---------- Types locaux ----------
 interface Stats {
   totalUsers: number
   totalOrders: number
@@ -42,21 +41,24 @@ interface AdminOrder {
   paymentMethod: string | null
   addons?: string | null
   createdAt: string
-  user: { email: string; name: string | null; discordUsername?: string | null; discordId?: string | null }
+  user: {
+    email: string
+    name: string | null
+    discordUsername?: string | null
+    discordGlobalName?: string | null
+    discordId?: string | null
+  }
   license?: { key: string; status: string } | null
-  _count?: { messages: number }
 }
 
 type TabId = 'overview' | 'clients' | 'orders'
 
 const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'overview', label: 'Vue d\'ensemble', icon: TrendingUp },
+  { id: 'overview', label: "Vue d'ensemble", icon: TrendingUp },
   { id: 'clients', label: 'Clients', icon: UsersRound },
   { id: 'orders', label: 'Commandes', icon: ShoppingCart },
 ]
 
-// Un seul type client : compte + gestion + statut de connexion + config.
-// (Les anciens onglets "En ligne" et "Utilisateurs" étaient quasi identiques.)
 interface ClientUser {
   id: string
   email: string
@@ -92,7 +94,6 @@ interface ClientUser {
   licenses: { key: string; status: string; packageType: string }[]
 }
 
-// Config matérielle remplie par le client → lignes lisibles (seuls les champs remplis)
 function clientConfigEntries(c: ClientUser): { label: string; value: string }[] {
   const p = c.profile
   if (!p) return []
@@ -113,8 +114,27 @@ function clientConfigEntries(c: ClientUser): { label: string; value: string }[] 
   return rows.filter((r): r is { label: string; value: string } => !!r.value)
 }
 
-// Skeleton local : occupe l'onglet pendant son chargement,
-// sans masquer tout le panel comme l'ancien spinner plein écran.
+function CopyChip({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text)
+          setCopied(true)
+          setTimeout(() => setCopied(false), 1500)
+        } catch {}
+      }}
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-fmx-red transition-colors hover:border-fmx-red/40 hover:bg-fmx-red/10"
+      title="Copier"
+    >
+      <span className="max-w-[140px] truncate">{text}</span>
+      {copied ? <Check className="h-3 w-3 shrink-0 text-green-400" /> : <Copy className="h-3 w-3 shrink-0 text-fmx-gray" />}
+    </button>
+  )
+}
+
 function TabSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-3" aria-label="Chargement en cours">
@@ -157,7 +177,6 @@ const statusBadge = (status: string) => {
 
 const paymentLabel = (m: string | null) => m === 'PAYPAL' ? 'PayPal' : m === 'BANK_TRANSFER' ? 'Virement' : '—'
 
-// Parse les add-ons stockés en JSON sans jamais crasher l'admin
 function safeAddonList(raw: string | null | undefined): string {
   if (!raw) return ''
   try {
@@ -175,16 +194,12 @@ export default function AdminPage() {
   const [stats, setStats] = useState<Stats | null>(null)
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([])
   const [orders, setOrders] = useState<AdminOrder[]>([])
-  const [openChatOrderId, setOpenChatOrderId] = useState<string | null>(null)
   const [ordersFilter, setOrdersFilter] = useState<'all' | 'pending'>('pending')
   const [clients, setClients] = useState<ClientUser[]>([])
   const [openClientId, setOpenClientId] = useState<string | null>(null)
-  // Onglets déjà chargés : on ne recharge jamais sans demande explicite.
+  const [busyOrderId, setBusyOrderId] = useState<string | null>(null)
   const loadedTabs = useRef<Set<TabId>>(new Set())
 
-  // Lecture du hash d'URL + suivi des clics sidebar.
-  // Hash vide ou inconnu = vue d'ensemble (avant : cliquer "Vue d'ensemble"
-  // ne revenait pas dessus, l'écran restait bloqué sur l'onglet précédent).
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash.replace('#', '')
@@ -196,8 +211,6 @@ export default function AdminPage() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
 
-  // Charge les données d'un onglet (une seule fois, sauf refresh manuel).
-  // Pendant le chargement : skeleton local, jamais de spinner plein écran.
   const loadTab = useCallback(async (id: TabId, force = false) => {
     if (!force && loadedTabs.current.has(id)) return
     loadedTabs.current.add(id)
@@ -219,8 +232,7 @@ export default function AdminPage() {
         const r = await fetch('/api/admin/clients')
         if (r.ok) setClients((await r.json()).clients || [])
       }
-      // L'onglet commandes réutilise les données de la vue d'ensemble si déjà là
-      if (id === 'orders' && !loadedTabs.current.has('overview')) {
+      if (id === 'orders' && (force || !loadedTabs.current.has('overview'))) {
         const r = await fetch('/api/admin/orders')
         if (r.ok) setOrders((await r.json()).orders || [])
       }
@@ -232,8 +244,6 @@ export default function AdminPage() {
     }
   }, [])
 
-  // Démarrage immédiat : vue d'ensemble + onglet du hash en parallèle,
-  // rendu direct (skeletons locaux) — aucun loader bloquant plein écran.
   useEffect(() => {
     const hash = window.location.hash.replace('#', '')
     const first: TabId = tabs.some(t => t.id === hash) ? hash as TabId : 'overview'
@@ -243,20 +253,15 @@ export default function AdminPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Charge l'onglet à son ouverture (depuis le cache si déjà vu)
   useEffect(() => {
     loadTab(tab)
   }, [tab, loadTab])
 
-  // Recharge manuelle de l'onglet courant (bouton Actualiser)
   const refreshTab = useCallback(async () => {
     loadedTabs.current.delete(tab)
     await loadTab(tab, true)
   }, [tab, loadTab])
 
-  // ----- Actions de gestion -----
-
-  // Bascule le rôle USER <-> ADMIN
   const toggleRole = async (client: ClientUser) => {
     const newRole = client.role === 'ADMIN' ? 'USER' : 'ADMIN'
     const res = await fetch('/api/admin/users', {
@@ -287,70 +292,113 @@ export default function AdminPage() {
     }
   }
 
-  // Valide / annule une commande après vérification de la preuve sur Discord
-  const validateOrder = async (orderId: string, action: 'PAID' | 'CANCELLED') => {
-    const res = await fetch('/api/admin/orders', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderId, action }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      toast.success(data.message)
-      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: data.order.status, license: data.order.licenseKey ? { key: data.order.licenseKey, status: 'ACTIVE' } : o.license } : o))
-    } else {
-      toast.error((await res.json().catch(() => ({}))).error || 'Erreur')
+  // Valide / termine / annule une commande (synchronise commandes + stats + récentes)
+  const updateOrderStatus = async (orderId: string, action: 'PAID' | 'COMPLETED' | 'CANCELLED') => {
+    setBusyOrderId(orderId)
+    try {
+      const res = await fetch('/api/admin/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId, action }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        toast.success(data.message)
+        setOrders(prev => prev.map(o => {
+          if (o.id !== orderId) return o
+          const nextLicense = action === 'CANCELLED'
+            ? null
+            : data.licenseKey
+              ? { key: data.licenseKey, status: 'ACTIVE' }
+              : o.license
+          return { ...o, status: data.order.status, license: nextLicense }
+        }))
+        setRecentOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: data.order.status } : o))
+        // Rafraîchit les stats de revenu en arrière-plan
+        fetch('/api/admin/stats')
+          .then(r => (r.ok ? r.json() : null))
+          .then(s => { if (s?.stats) setStats(s.stats) })
+          .catch(() => {})
+      } else {
+        toast.error(data.error || 'Erreur')
+      }
+    } finally {
+      setBusyOrderId(null)
     }
   }
 
   const onlineCount = clients.filter(c => c.status === 'online').length
+  const pendingOrdersCount = orders.filter(o => o.status === 'PENDING').length
+  const filteredOrders = orders
+    .filter(o => ordersFilter === 'all' || o.status === 'PENDING')
+    .sort((a, b) => (a.status === 'PENDING' ? 0 : 1) - (b.status === 'PENDING' ? 0 : 1))
 
   return (
     <div className="space-y-6">
-      {/* Actualiser : recharge uniquement l'onglet courant */}
-      <div className="flex justify-end">
-        <button
-          onClick={refreshTab}
-          disabled={tabLoading !== null}
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[12px] font-bold text-fmx-gray transition-colors hover:border-fmx-red/40 hover:text-white disabled:opacity-50"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5', tabLoading === tab && 'animate-spin')} />
-          {tabLoading === tab ? 'Chargement…' : 'Actualiser'}
-        </button>
+      {/* Barre d'actions rapide */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[12px] text-fmx-gray">
+          Flux <b className="text-white">100 % Discord</b> — valide les paiements après preuve dans le ticket.
+        </p>
+        <div className="flex items-center gap-2">
+          <a
+            href={DISCORD_INVITE}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#5865F2]/35 bg-[#5865F2]/15 px-4 py-1.5 text-[12px] font-bold text-[#a5b2ff] transition-colors hover:bg-[#5865F2]/25 hover:text-white"
+          >
+            Discord staff <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <button
+            onClick={refreshTab}
+            disabled={tabLoading !== null}
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-[12px] font-bold text-fmx-gray transition-colors hover:border-fmx-red/40 hover:text-white disabled:opacity-50"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5', tabLoading === tab && 'animate-spin')} />
+            {tabLoading === tab ? 'Chargement…' : 'Actualiser'}
+          </button>
+        </div>
       </div>
 
       {/* ===== VUE D'ENSEMBLE ===== */}
       {tab === 'overview' && (stats ? (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+        <div className="animate-fade-in space-y-6">
           {/* Alerte commandes à valider */}
-          {orders.filter(o => o.status === 'PENDING').length > 0 && (
+          {pendingOrdersCount > 0 && (
             <button
               onClick={() => { setTab('orders'); window.location.hash = 'orders'; setOrdersFilter('pending') }}
-              className="flex w-full items-center gap-4 rounded-2xl border border-fmx-red/40 bg-gradient-to-r from-fmx-red/[0.14] to-transparent p-5 text-left transition-transform hover:-translate-y-px"
+              className="flex w-full items-center gap-4 rounded-2xl border border-fmx-red/45 bg-gradient-to-r from-fmx-red/[0.15] to-transparent p-5 text-left transition-all duration-150 hover:-translate-y-px hover:border-fmx-red/70 hover:shadow-[0_12px_32px_rgba(255,26,26,0.16)]"
             >
-              <span className="grid h-11 w-11 shrink-0 animate-pulse place-items-center rounded-full bg-fmx-red font-extrabold text-white">
-                {orders.filter(o => o.status === 'PENDING').length}
+              <span className="grid h-11 w-11 shrink-0 animate-pulse place-items-center rounded-full bg-fmx-red font-extrabold tabular-nums text-white shadow-[0_0_20px_rgba(255,26,26,0.5)]">
+                {pendingOrdersCount}
               </span>
               <span className="flex-1">
-                <b className="block text-white">Commandes en attente de validation</b>
-                <span className="block text-[13px] text-fmx-gray">Vérifie la preuve dans le ticket puis valide →</span>
+                <b className="block text-white">
+                  {pendingOrdersCount} commande{pendingOrdersCount > 1 ? 's' : ''} en attente de validation
+                </b>
+                <span className="block text-[13px] text-fmx-gray">
+                  Vérifie la preuve dans le ticket Discord puis valide →
+                </span>
               </span>
             </button>
           )}
-          {/* Cartes statistiques */}
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+
+          {/* Cartes statistiques HUD */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[
-              { label: 'Utilisateurs', value: stats.totalUsers, icon: Users, color: 'text-blue-400' },
-              { label: 'Commandes', value: stats.totalOrders, icon: ShoppingCart, color: 'text-fmx-red' },
-              { label: 'Revenu total', value: `${stats.revenue.toFixed(0)} €`, icon: Euro, color: 'text-green-400' },
+              { label: 'Clients inscrits', value: stats.totalUsers, icon: Users, color: 'text-blue-400', accent: 'border-blue-500/20' },
+              { label: 'Commandes totales', value: stats.totalOrders, icon: ShoppingCart, color: 'text-fmx-red', accent: 'border-fmx-red/20' },
+              { label: 'Revenu validé', value: `${stats.revenue.toFixed(0)} €`, icon: Euro, color: 'text-green-400', accent: 'border-green-500/20' },
             ].map((s, i) => {
               const Icon = s.icon
               return (
-                <Card key={i} variant="glass" padding="lg">
+                <Card key={i} variant="glass" padding="lg" className={cn('transition-colors hover:border-white/20', s.accent)}>
                   <CardContent className="p-0">
-                    <Icon className={cn('w-5 h-5 mb-3', s.color)} />
-                    <p className="font-display text-display-sm text-fmx-white">{s.value}</p>
-                    <p className="text-caption text-fmx-gray">{s.label}</p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-fmx-gray">{s.label}</p>
+                      <Icon className={cn('h-5 w-5', s.color)} />
+                    </div>
+                    <p className="mt-3 font-display text-display-sm tabular-nums text-fmx-white">{s.value}</p>
                   </CardContent>
                 </Card>
               )
@@ -366,7 +414,7 @@ export default function AdminPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-fmx-gray border-b border-fmx-border/50">
+                    <tr className="border-b border-fmx-border/50 text-left text-[11px] uppercase tracking-wider text-fmx-gray">
                       <th className="pb-3 pr-4">Commande</th>
                       <th className="pb-3 pr-4">Client</th>
                       <th className="pb-3 pr-4">Pack</th>
@@ -376,11 +424,15 @@ export default function AdminPage() {
                   </thead>
                   <tbody>
                     {recentOrders.map(o => (
-                      <tr key={o.id} className="border-b border-fmx-border/30 last:border-0">
-                        <td className="py-3 pr-4 font-mono text-xs"><a href={`/admin/orders/${o.id}`} className="text-fmx-white-dim transition-colors hover:text-fmx-red hover:underline">{o.orderNumber}</a></td>
+                      <tr key={o.id} className="border-b border-fmx-border/30 transition-colors hover:bg-white/[0.02] last:border-0">
+                        <td className="py-3 pr-4 font-mono text-xs">
+                          <Link href={`/admin/orders/${o.id}`} className="font-semibold text-white transition-colors hover:text-fmx-red hover:underline">
+                            {o.orderNumber}
+                          </Link>
+                        </td>
                         <td className="py-3 pr-4 text-fmx-white-dim">{o.user.email}</td>
                         <td className="py-3 pr-4"><Badge variant="red">{packName(o.packageType)}</Badge></td>
-                        <td className="py-3 pr-4 text-fmx-white">{o.amount.toFixed(2)} €</td>
+                        <td className="py-3 pr-4 font-semibold tabular-nums text-fmx-white">{o.amount.toFixed(0)} €</td>
                         <td className="py-3">{statusBadge(o.status)}</td>
                       </tr>
                     ))}
@@ -392,20 +444,20 @@ export default function AdminPage() {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       ) : (
         <TabSkeleton />
       ))}
 
-      {/* ===== CLIENTS (statut + gestion + config, fusion des anciens onglets) ===== */}
+      {/* ===== CLIENTS ===== */}
       {tab === 'clients' && (tabLoading === 'clients' && clients.length === 0 ? (
         <TabSkeleton rows={4} />
       ) : (
-        <Card variant="glass" padding="lg">
+        <Card variant="glass" padding="lg" className="animate-fade-in">
           <CardHeader>
             <CardTitle>Clients ({clients.length})</CardTitle>
             <p className="mt-1 text-xs text-fmx-gray">
-              {onlineCount > 0 ? `${onlineCount} en ligne maintenant • ` : ''}statut de connexion, Discord et config remplie.
+              {onlineCount > 0 ? `${onlineCount} en ligne maintenant • ` : ''}Statut de connexion, Discord et config matérielle renseignée.
             </p>
           </CardHeader>
           <CardContent>
@@ -416,7 +468,7 @@ export default function AdminPage() {
                 const config = clientConfigEntries(c)
                 const license = c.licenses[0]
                 return (
-                  <div key={c.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
+                  <div key={c.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 transition-colors hover:border-white/[0.14]">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', c.status === 'online' ? 'bg-green-400 shadow-[0_0_10px_#22c55e]' : c.status === 'recent' ? 'bg-yellow-400' : 'bg-white/20')} />
                       {c.discordAvatar ? (
@@ -441,21 +493,21 @@ export default function AdminPage() {
                         </span>
                         <button
                           onClick={() => toggleRole(c)}
-                          className="rounded-lg bg-fmx-carbon border border-fmx-border/50 p-2 transition-colors hover:border-fmx-red/50"
+                          className="rounded-lg border border-fmx-border/50 bg-fmx-carbon p-2 transition-colors hover:border-fmx-red/50"
                           title={c.role === 'ADMIN' ? 'Rétrograder en USER' : 'Promouvoir en ADMIN'}
                         >
-                          {c.role === 'ADMIN' ? <UserX className="w-4 h-4 text-yellow-400" /> : <UserCheck className="w-4 h-4 text-green-400" />}
+                          {c.role === 'ADMIN' ? <UserX className="h-4 w-4 text-yellow-400" /> : <UserCheck className="h-4 w-4 text-green-400" />}
                         </button>
                         <button
                           onClick={() => deleteClient(c)}
-                          className="rounded-lg bg-fmx-carbon border border-fmx-border/50 p-2 transition-colors hover:border-red-500/50"
+                          className="rounded-lg border border-fmx-border/50 bg-fmx-carbon p-2 transition-colors hover:border-red-500/50"
                           title="Supprimer définitivement"
                         >
-                          <Trash2 className="w-4 h-4 text-red-400" />
+                          <Trash2 className="h-4 w-4 text-red-400" />
                         </button>
                         <button
                           onClick={() => setOpenClientId(prev => prev === c.id ? null : c.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-bold text-fmx-gray transition-colors hover:border-fmx-red/40 hover:text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-fmx-gray transition-colors hover:border-fmx-red/40 hover:text-white"
                         >
                           {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                           {expanded ? 'Masquer' : 'Voir la fiche'}
@@ -463,14 +515,13 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-3 text-[11px] text-fmx-gray">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.06] pt-3 text-[11px] text-fmx-gray">
                       <span>{c._count.orders} commande{c._count.orders > 1 ? 's' : ''}</span>
                       <span>{c._count.licenses} licence{c._count.licenses > 1 ? 's' : ''}</span>
-                      <span>{c._count.tickets} ticket{c._count.tickets > 1 ? 's' : ''}</span>
                       <span>{c.sessions} session{c.sessions > 1 ? 's' : ''} active{c.sessions > 1 ? 's' : ''}</span>
                       {license && (
                         <span className="flex items-center gap-2">
-                          <span className="font-mono text-fmx-red">{license.key}</span>
+                          <CopyChip text={license.key} />
                           {statusBadge(license.status)}
                         </span>
                       )}
@@ -501,20 +552,20 @@ export default function AdminPage() {
                             <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-fmx-gray">Dernières commandes</p>
                             <div className="space-y-2">
                               {c.orders.map(o => (
-                                <div key={o.id}>
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <a href={`/admin/orders/${o.id}`} className="font-mono text-[12px] text-white transition-colors hover:text-fmx-red hover:underline">{o.orderNumber}</a>
-                                    <Badge variant="red">{packName(o.packageType)}</Badge>
-                                    <span className="text-[12px] text-fmx-white-dim">{o.amount.toFixed(2)} €</span>
-                                    {statusBadge(o.status)}
-                                    <span className="text-[11px] text-fmx-gray">{new Date(o.createdAt).toLocaleDateString('fr-FR')}</span>
-                                    <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setOpenChatOrderId(prev => prev === o.id ? null : o.id)}>
-                                      <MessageSquare className="mr-1 h-3.5 w-3.5" /> Chat
-                                    </Button>
-                                  </div>
-                                  {openChatOrderId === o.id && (
-                                    <div className="mt-2"><OrderChat orderId={o.id} compact /></div>
-                                  )}
+                                <div key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-white/[0.06] bg-black/30 px-3 py-2">
+                                  <Link href={`/admin/orders/${o.id}`} className="font-mono text-[12px] font-semibold text-white transition-colors hover:text-fmx-red hover:underline">
+                                    {o.orderNumber}
+                                  </Link>
+                                  <Badge variant="red">{packName(o.packageType)}</Badge>
+                                  <span className="text-[12px] tabular-nums text-fmx-white-dim">{o.amount.toFixed(0)} €</span>
+                                  {statusBadge(o.status)}
+                                  <span className="text-[11px] text-fmx-gray">{new Date(o.createdAt).toLocaleDateString('fr-FR')}</span>
+                                  <Link
+                                    href={`/admin/orders/${o.id}`}
+                                    className="ml-auto inline-flex items-center rounded-lg border border-fmx-red/35 bg-fmx-red/10 px-2.5 py-1 text-[11px] font-bold text-fmx-red transition-colors hover:bg-fmx-red/20"
+                                  >
+                                    Ouvrir →
+                                  </Link>
                                 </div>
                               ))}
                             </div>
@@ -541,21 +592,31 @@ export default function AdminPage() {
       {tab === 'orders' && (tabLoading === 'orders' && orders.length === 0 ? (
         <TabSkeleton rows={5} />
       ) : (
-        <Card variant="glass" padding="lg">
+        <Card variant="glass" padding="lg" className="animate-fade-in">
           <CardHeader className="mb-4 flex flex-row flex-wrap items-center justify-between gap-3">
             <CardTitle>Toutes les commandes ({orders.length})</CardTitle>
             <div className="flex gap-2">
               <button
                 onClick={() => setOrdersFilter('pending')}
-                className={ordersFilter === 'pending' ? 'rounded-full bg-fmx-red px-4 py-2 text-[12px] font-bold text-white' : 'rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[12px] font-bold text-fmx-gray hover:text-white'}
+                className={cn(
+                  'min-h-[38px] rounded-full px-4 py-1.5 text-[12px] font-bold transition-colors',
+                  ordersFilter === 'pending'
+                    ? 'bg-fmx-red text-white shadow-[0_6px_20px_rgba(255,26,26,0.35)]'
+                    : 'border border-white/15 bg-white/[0.06] text-fmx-gray hover:text-white'
+                )}
               >
-                En attente ({orders.filter(o => o.status === 'PENDING').length})
+                En attente ({pendingOrdersCount})
               </button>
               <button
                 onClick={() => setOrdersFilter('all')}
-                className={ordersFilter === 'all' ? 'rounded-full bg-fmx-red px-4 py-2 text-[12px] font-bold text-white' : 'rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[12px] font-bold text-fmx-gray hover:text-white'}
+                className={cn(
+                  'min-h-[38px] rounded-full px-4 py-1.5 text-[12px] font-bold transition-colors',
+                  ordersFilter === 'all'
+                    ? 'bg-fmx-red text-white shadow-[0_6px_20px_rgba(255,26,26,0.35)]'
+                    : 'border border-white/15 bg-white/[0.06] text-fmx-gray hover:text-white'
+                )}
               >
-                Toutes
+                Toutes ({orders.length})
               </button>
             </div>
           </CardHeader>
@@ -563,74 +624,79 @@ export default function AdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-fmx-gray border-b border-fmx-border/50">
+                  <tr className="border-b border-fmx-border/50 text-left text-[11px] uppercase tracking-wider text-fmx-gray">
                     <th className="pb-3 pr-4">Numéro</th>
-                    <th className="pb-3 pr-4">Client</th>
+                    <th className="pb-3 pr-4">Client Discord</th>
                     <th className="pb-3 pr-4">Pack</th>
                     <th className="pb-3 pr-4">Paiement</th>
                     <th className="pb-3 pr-4">Montant</th>
                     <th className="pb-3 pr-4">Licence</th>
                     <th className="pb-3 pr-4">Statut</th>
-                    <th className="pb-3">Action</th>
+                    <th className="pb-3">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {orders
-                    .filter(o => ordersFilter === 'all' || o.status === 'PENDING')
-                    .sort((a, b) => (a.status === 'PENDING' ? 0 : 1) - (b.status === 'PENDING' ? 0 : 1))
-                    .map(o => (
-                    <Fragment key={o.id}>
-                    <tr className="border-b border-fmx-border/30 last:border-0">
-                      <td className="py-3 pr-4 font-mono text-xs text-fmx-white-dim"><a href={`/admin/orders/${o.id}`} className="hover:text-white hover:underline">{o.orderNumber}</a></td>
-                      <td className="py-3 pr-4 text-fmx-white-dim">
-                        {o.user.discordUsername ? `@${o.user.discordUsername}` : o.user.email}
-                        <span className="block text-[11px] text-fmx-gray">{o.user.email}</span>
-                      </td>
-                      <td className="py-3 pr-4">
-                        <Badge variant="red">{packName(o.packageType)}</Badge>
-                        {o.addons && o.addons !== '[]' && (
-                          <span className="mt-1 block text-[11px] text-fmx-gray">+ {safeAddonList(o.addons)}</span>
-                        )}
-                      </td>
-                      <td className="py-3 pr-4 text-fmx-gray">{paymentLabel(o.paymentMethod)}</td>
-                      <td className="py-3 pr-4 text-fmx-white">{o.amount.toFixed(2)} €</td>
-                      <td className="py-3 pr-4 font-mono text-xs text-fmx-red">{o.license?.key || '—'}</td>
-                      <td className="py-3 pr-4">{statusBadge(o.status)}</td>
-                      <td className="py-3">
-                        <div className="flex gap-2">
-                          <a
-                            href={`/admin/orders/${o.id}`}
-                            className="inline-flex items-center rounded-lg border border-fmx-red/40 bg-fmx-red/10 px-3 py-1.5 text-[12px] font-bold text-fmx-red transition-all duration-150 hover:scale-105 hover:bg-fmx-red/20"
-                          >
-                            Ouvrir →
-                          </a>
-                          <Button variant="ghost" size="sm" onClick={() => setOpenChatOrderId(prev => prev === o.id ? null : o.id)}>
-                            <MessageSquare className="w-3.5 h-3.5 mr-1" /> Chat{o._count?.messages ? ` (${o._count.messages})` : ''}
-                          </Button>
-                          {o.status === 'PENDING' && (
-                            <>
-                              <Button variant="neon" size="sm" onClick={() => validateOrder(o.id, 'PAID')}>
-                                <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Valider
-                              </Button>
-                              <Button variant="danger" size="sm" onClick={() => validateOrder(o.id, 'CANCELLED')}>
-                                <Ban className="w-3.5 h-3.5 mr-1" /> Annuler
-                              </Button>
-                            </>
+                  {filteredOrders.map(o => {
+                    const isBusy = busyOrderId === o.id
+                    return (
+                      <tr key={o.id} className="border-b border-fmx-border/30 transition-colors hover:bg-white/[0.02] last:border-0">
+                        <td className="py-3 pr-4 font-mono text-xs text-white">
+                          <Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-fmx-red hover:underline">
+                            {o.orderNumber}
+                          </Link>
+                        </td>
+                        <td className="py-3 pr-4 text-fmx-white-dim">
+                          {o.user.discordUsername ? `@${o.user.discordUsername}` : o.user.discordGlobalName || o.user.email}
+                          <span className="block text-[11px] text-fmx-gray">{o.user.email}</span>
+                        </td>
+                        <td className="py-3 pr-4">
+                          <Badge variant="red">{packName(o.packageType)}</Badge>
+                          {o.addons && o.addons !== '[]' && (
+                            <span className="mt-1 block text-[11px] text-fmx-gray">+ {safeAddonList(o.addons)}</span>
                           )}
-                        </div>
-                      </td>
-                    </tr>
-                    {openChatOrderId === o.id && (
-                      <tr>
-                        <td colSpan={8} className="pb-4">
-                          <OrderChat orderId={o.id} compact />
+                        </td>
+                        <td className="py-3 pr-4 text-fmx-gray">{paymentLabel(o.paymentMethod)}</td>
+                        <td className="py-3 pr-4 font-semibold tabular-nums text-fmx-white">{o.amount.toFixed(0)} €</td>
+                        <td className="py-3 pr-4">
+                          {o.license?.key ? <CopyChip text={o.license.key} /> : <span className="text-xs text-fmx-gray">—</span>}
+                        </td>
+                        <td className="py-3 pr-4">{statusBadge(o.status)}</td>
+                        <td className="py-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/admin/orders/${o.id}`}
+                              className="inline-flex min-h-[36px] items-center rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-[12px] font-bold text-white transition-colors hover:border-fmx-red/50 hover:bg-fmx-red/10"
+                            >
+                              Fiche →
+                            </Link>
+                            {o.status === 'PENDING' && (
+                              <>
+                                <Button variant="neon" size="sm" disabled={isBusy} onClick={() => updateOrderStatus(o.id, 'PAID')}>
+                                  <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Valider
+                                </Button>
+                                <Button variant="danger" size="sm" disabled={isBusy} onClick={() => updateOrderStatus(o.id, 'CANCELLED')}>
+                                  <Ban className="mr-1 h-3.5 w-3.5" /> Annuler
+                                </Button>
+                              </>
+                            )}
+                            {o.status === 'PAID' && (
+                              <Button variant="ghost" size="sm" disabled={isBusy} className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15" onClick={() => updateOrderStatus(o.id, 'COMPLETED')}>
+                                <Sparkles className="mr-1 h-3.5 w-3.5" /> Terminer
+                              </Button>
+                            )}
+                          </div>
                         </td>
                       </tr>
-                    )}
-                    </Fragment>
-                  ))}
-                  {orders.length === 0 && (
-                    <tr><td colSpan={8} className="py-6 text-center text-fmx-gray">Aucune commande</td></tr>
+                    )
+                  })}
+                  {filteredOrders.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="py-8 text-center text-fmx-gray">
+                        {ordersFilter === 'pending'
+                          ? 'Aucune commande en attente de validation — tout est à jour.'
+                          : 'Aucune commande enregistrée.'}
+                      </td>
+                    </tr>
                   )}
                 </tbody>
               </table>
@@ -638,7 +704,6 @@ export default function AdminPage() {
           </CardContent>
         </Card>
       ))}
-
     </div>
   )
 }

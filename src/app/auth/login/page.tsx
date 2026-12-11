@@ -77,11 +77,11 @@ function LoginContent() {
         <div className="mt-8 grid grid-cols-2 gap-4 text-center">
           {[
             { icon: Zap, label: 'Simple', desc: 'Zéro mot de passe à retenir' },
-            { icon: ShieldCheck, label: 'Suivi', desc: 'Commandes + preuves au même endroit' },
+            { icon: ShieldCheck, label: 'Suivi Discord', desc: 'Commandes et tickets liés à ton pseudo' },
           ].map((item, i) => (
             <div
               key={i}
-              className={`animate-slide-up animate-delay-${i === 0 ? 300 : 400} p-3 rounded-xl bg-fmx-carbon/50 border border-fmx-border/50`}
+              className={`${i === 0 ? 'animate-delay-300' : 'animate-delay-400'} animate-slide-up p-3 rounded-xl bg-fmx-carbon/50 border border-fmx-border/50`}
             >
               <item.icon className="w-6 h-6 mx-auto mb-2 text-fmx-red" />
               <p className="font-medium text-fmx-white text-sm">{item.label}</p>

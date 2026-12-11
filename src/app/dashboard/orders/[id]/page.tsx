@@ -4,6 +4,11 @@ import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
 import { OrderDetailView, type OrderDetailData } from '@/components/orders/OrderDetailView'
 
+interface ClientOrderDetail extends OrderDetailData {
+  licenseKey?: string | null
+  license?: { key: string; status: string } | null
+}
+
 const STATUS: Record<string, { label: string; variant: 'green' | 'yellow' | 'red' | 'gray' }> = {
   COMPLETED: { label: 'Terminée', variant: 'green' },
   PAID: { label: 'Payée', variant: 'green' },
@@ -12,11 +17,10 @@ const STATUS: Record<string, { label: string; variant: 'green' | 'yellow' | 'red
   REFUNDED: { label: 'Remboursée', variant: 'gray' },
 }
 
-// Page commande client : plein écran (chat + récap + paiement + étapes),
-// sans scroll de page sur desktop. Le même écran existe côté admin (miroir).
+// Page commande client : suivi 4 étapes + Action Hub 100% Discord + rappel paiement.
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const [order, setOrder] = useState<OrderDetailData | null>(null)
+  const [order, setOrder] = useState<ClientOrderDetail | null>(null)
   const [pseudo, setPseudo] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [cancelling, setCancelling] = useState(false)
@@ -39,8 +43,6 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       .then(r => (r.ok ? r.json() : null))
       .then((data: { user?: { discordUsername?: string | null; discordGlobalName?: string | null } }) => {
         const u = data?.user
-        // Username unique d'abord (retrouvable dans les notes PayPal/virement),
-        // globalName ensuite (simple affichage, parfois ambigu).
         if (u) setPseudo(u.discordUsername || u.discordGlobalName || null)
       })
       .catch(() => {})
@@ -96,6 +98,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       backLabel="← Retour au parcours"
       onCancel={cancelOrder}
       cancelling={cancelling}
+      licenseKey={order.license?.key || order.licenseKey || null}
     />
   )
 }

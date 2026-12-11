@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 // Sitemap des pages publiques uniquement (jamais dashboard/admin/api/auth).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_APP_URL || 'https://famaxopti.vercel.app'
+  const base = (process.env.NEXT_PUBLIC_APP_URL || 'https://famaxopti.vercel.app').replace(/\/+$/, '')
   const now = new Date()
   const pages = [
     { path: '/', priority: 1, changeFrequency: 'weekly' as const },

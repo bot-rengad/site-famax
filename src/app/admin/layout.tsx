@@ -11,13 +11,13 @@ import { cn } from '@/lib/utils/helpers'
 import { Logo } from '@/components/ui/Logo'
 
 const navItems = [
-  { id: 'overview', href: '/admin', label: 'Vue d\'ensemble', icon: LayoutDashboard },
+  { id: 'overview', href: '/admin', label: "Vue d'ensemble", icon: LayoutDashboard },
   { id: 'clients', href: '/admin#clients', label: 'Clients', icon: UsersRound },
   { id: 'orders', href: '/admin#orders', label: 'Commandes', icon: ShoppingCart },
 ]
 
 const TAB_TITLES: Record<string, string> = {
-  overview: 'Vue d\'ensemble',
+  overview: "Vue d'ensemble",
   clients: 'Clients',
   orders: 'Commandes',
 }
@@ -27,12 +27,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [checking, setChecking] = useState(true)
-  // Onglet actif suivi en direct (les liens sidebar ne semblaient pas répondre)
   const [hash, setHash] = useState('')
 
   // Garde de sécurité : seul un compte ADMIN accède au panel
   useEffect(() => {
-    // Sur mobile on démarre avec le menu fermé (sinon il recouvre tout l'écran)
     if (window.innerWidth < 1024) setSidebarOpen(false)
     const syncHash = () => setHash(window.location.hash.replace('#', ''))
     syncHash()
@@ -59,6 +57,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     )
   }
 
+  const pageTitle = pathname.startsWith('/admin/orders/')
+    ? 'Détail commande'
+    : TAB_TITLES[hash] || "Vue d'ensemble"
+
   return (
     <div className="min-h-screen bg-fmx-black">
       {/* Fond assombri mobile quand le menu est ouvert */}
@@ -72,18 +74,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside
         className={cn(
           'fixed left-0 top-0 h-screen z-50 overflow-hidden border-r border-white/[0.08] bg-fmx-black-light transition-all duration-300 ease-expo',
-          // Mobile : tiroir qui sort/rentre. Desktop : rail 80px, fond opaque (aucun titre qui transparaît).
           sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full lg:w-20 lg:translate-x-0'
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Logo — rail réduit : logo plus petit (22px) + chevron compact,
-              hauteur fixe h-20 : plus de logo écrasé/coincé par le bouton. */}
           <div className={cn(
             'border-b border-white/[0.08]',
             sidebarOpen ? 'flex h-16 lg:h-20 flex-row items-center justify-between px-4' : 'flex h-16 lg:h-20 flex-col items-center justify-center gap-1'
           )}>
-            <Link href="/admin" className={cn('flex items-center gap-3', sidebarOpen ? 'min-w-0 flex-1' : 'shrink-0 justify-center')} aria-label="FMX Admin" onClick={() => { if (window.innerWidth < 1024) setSidebarOpen(false) }}>
+            <Link
+              href="/admin"
+              className={cn('flex items-center gap-3', sidebarOpen ? 'min-w-0 flex-1' : 'shrink-0 justify-center')}
+              aria-label="FMX Admin"
+              onClick={() => { if (window.innerWidth < 1024) setSidebarOpen(false) }}
+            >
               <span className="shrink-0 leading-none"><Logo size={sidebarOpen ? 36 : 22} /></span>
               {sidebarOpen && <span className="truncate text-sm font-bold text-white lg:hidden">Admin FMX</span>}
             </Link>
@@ -100,21 +104,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
             {navItems.map(item => {
               const Icon = item.icon
-              const isActive = item.id === 'overview' ? pathname === '/admin' && !hash : hash === item.id
+              const isActive = pathname === '/admin'
+                ? (item.id === 'overview' ? !hash : hash === item.id)
+                : (item.id === 'orders' && pathname.startsWith('/admin/orders/'))
               return (
-                // <a> natif + hash assigné à la main : Next avale les ancres
-                // via pushState (sans hashchange), ici le clic change vraiment d'onglet.
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={e => {
                     e.preventDefault()
-                    if (item.id === 'overview') {
-                      // Retour vue d'ensemble : on retire le hash + on force
-                      // l'événement (sinon l'écran restait sur l'ancien onglet).
+                    if (pathname !== '/admin') {
+                      router.push(item.href)
+                    } else if (item.id === 'overview') {
                       if (window.location.hash) window.location.hash = ''
                       window.dispatchEvent(new Event('hashchange'))
                     } else {
@@ -124,9 +128,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   }}
                   className={cn(
                     'flex items-center gap-3 rounded-xl transition-all duration-200 border overflow-hidden whitespace-nowrap',
-                    sidebarOpen ? 'px-3 py-3' : 'px-3 py-3 lg:justify-center lg:px-0',
+                    sidebarOpen ? 'px-3.5 py-3' : 'px-3 py-3 lg:justify-center lg:px-0',
                     isActive
-                      ? 'bg-fmx-red/10 border-fmx-red/30 text-fmx-red'
+                      ? 'bg-fmx-red/12 border-fmx-red/35 text-fmx-red shadow-[0_0_20px_rgba(255,26,26,0.12)]'
                       : 'border-transparent text-fmx-white-dim hover:text-fmx-white hover:bg-fmx-carbon'
                   )}
                   title={item.label}
@@ -142,19 +146,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="p-4 border-t border-white/[0.08] space-y-2">
             <Link
               href="/dashboard"
-              className={cn('flex items-center gap-3 px-3 py-2 rounded-lg text-fmx-white-dim hover:text-fmx-white hover:bg-fmx-carbon transition-colors overflow-hidden whitespace-nowrap', !sidebarOpen && 'lg:justify-center lg:px-0')}
+              className={cn('flex items-center gap-3 px-3 py-2.5 rounded-xl text-fmx-white-dim hover:text-fmx-white hover:bg-fmx-carbon transition-colors overflow-hidden whitespace-nowrap', !sidebarOpen && 'lg:justify-center lg:px-0')}
               title="Espace client"
             >
               <LayoutDashboard className="w-5 h-5 shrink-0" />
-              <span className={cn('truncate font-medium', !sidebarOpen && 'lg:hidden')}>Espace client</span>
+              <span className={cn('truncate text-sm font-medium', !sidebarOpen && 'lg:hidden')}>Espace client</span>
             </Link>
             <button
-              onClick={() => (window.location.href = '/api/auth/logout')}
-              className={cn('w-full flex items-center gap-3 px-3 py-2 rounded-lg text-fmx-red hover:bg-fmx-red/10 transition-colors overflow-hidden whitespace-nowrap', !sidebarOpen && 'lg:justify-center lg:px-0')}
+              onClick={async () => {
+                try {
+                  await fetch('/api/auth/logout', { method: 'POST' })
+                } catch {}
+                window.location.href = '/'
+              }}
+              className={cn('w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-fmx-red hover:bg-fmx-red/10 transition-colors overflow-hidden whitespace-nowrap', !sidebarOpen && 'lg:justify-center lg:px-0')}
               title="Déconnexion"
             >
               <LogOut className="w-5 h-5 shrink-0" />
-              <span className={cn('truncate font-medium', !sidebarOpen && 'lg:hidden')}>Déconnexion</span>
+              <span className={cn('truncate text-sm font-medium', !sidebarOpen && 'lg:hidden')}>Déconnexion</span>
             </button>
           </div>
         </div>
@@ -172,7 +181,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           >
             <Menu className="h-5 w-5" />
           </button>
-          <h1 className="min-w-0 flex-1 truncate font-display text-heading-lg text-fmx-white">{TAB_TITLES[hash] || 'Administration'}</h1>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-fmx-red shadow-[0_0_8px_#FF1A1A]" />
+            <h1 className="min-w-0 truncate font-display text-heading-lg text-fmx-white">{pageTitle}</h1>
+          </div>
         </header>
         <div className="p-4 sm:p-6 lg:p-8">{children}</div>
       </main>

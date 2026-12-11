@@ -170,28 +170,28 @@ export function PcViewer3D({
   return (
     <div ref={containerRef} className="relative flex h-full min-h-[240px] items-center justify-center overflow-hidden rounded-[20px] border border-white/[0.08] bg-[#0a0a0c]">
       <canvas ref={canvasRef} className="block h-full w-full touch-pan-y" style={{ touchAction: 'pan-y' }} />
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-[18px]">
-        <div className="flex items-start justify-between">
-          <div className="max-w-[55%] rounded-full border border-fmx-red/30 bg-fmx-red/15 px-2.5 py-1.5 text-[11px] font-bold tracking-[0.08em] text-fmx-red">
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5 sm:p-[18px]">
+        <div className="flex items-start justify-between gap-2">
+          <div className="max-w-[54%] truncate rounded-full border border-fmx-red/35 bg-[#1a0a0c]/90 px-3 py-1.5 text-[10.5px] font-bold tracking-[0.08em] text-fmx-red">
             ● {gameLabel ?? 'FORTNITE — MODE ILLIMITÉ'}
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-black/70 px-3.5 py-2.5 text-center">
-            <strong className="block text-[26px] font-extrabold" style={{ color: fpsColor }}>{fps}</strong>
-            <span className="block text-[10px] uppercase tracking-[0.14em] text-fmx-gray">FPS estimés</span>
+          <div className="rounded-2xl border border-white/[0.1] bg-[#0a0a0d]/90 px-3.5 py-2.5 text-center shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+            <strong className="block font-mono text-[26px] font-extrabold leading-none tabular-nums" style={{ color: fpsColor }}>{fps}</strong>
+            <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.14em] text-fmx-gray">FPS estimés</span>
             {refreshHz && (
-              <span className="mt-0.5 block text-[9px] uppercase tracking-wider text-fmx-gray">
+              <span className="mt-0.5 block text-[9.5px] uppercase tracking-wider tabular-nums text-fmx-gray">
                 écran {refreshHz} Hz {fps > refreshHz ? '— au-dessus' : '— sous ton écran'}
               </span>
             )}
-            <span className="mt-1 block rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-extrabold text-green-400">
+            <span className="mt-1.5 block rounded-full border border-green-500/25 bg-green-500/15 px-2.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums text-green-400">
               +{gain} FPS après opti
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.12em] text-fmx-gray">
+        <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-fmx-gray">
           <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e]" />
-          La tour accélère avec ton gain
-          <span className="ml-auto rounded-full border border-white/[0.08] bg-white/[0.08] px-2.5 py-1.5">
+          <span>La tour accélère avec ton gain</span>
+          <span className="ml-auto rounded-full border border-white/[0.1] bg-[#121216]/90 px-3 py-1.5 text-white/80">
             Glisse pour tourner
           </span>
         </div>

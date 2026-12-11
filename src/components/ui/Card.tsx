@@ -22,10 +22,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     ref
   ) => {
     const variants = {
-      default: 'bg-fmx-carbon border border-white/[0.08] shadow-card',
-      glass: 'border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] shadow-glass',
-      elevated: 'bg-gradient-to-b from-[#161616] to-[#0e0e0e] border border-fmx-red/25 shadow-card-hover',
-      bordered: 'bg-transparent border border-fmx-border',
+      default: 'bg-[#101014] border border-white/[0.08] shadow-card',
+      glass: 'border border-white/[0.09] bg-gradient-to-b from-[#141418] to-[#0b0b0e] shadow-[0_12px_36px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]',
+      elevated: 'bg-gradient-to-b from-[#17171c] to-[#0d0d11] border border-fmx-red/30 shadow-card-hover',
+      bordered: 'bg-[#0b0b0e]/70 border border-white/[0.1]',
     }
 
     const paddings = {
@@ -40,10 +40,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'rounded-xl',
+          'rounded-2xl',
           variants[variant],
           paddings[padding],
-          hover && 'transition-colors duration-200 hover:border-fmx-red/40',
+          hover && 'transition-all duration-200 hover:-translate-y-0.5 hover:border-fmx-red/40',
           className
         )}
         {...props}

@@ -18,8 +18,10 @@ export default function Confidentialite() {
           <h2 className="mb-2 font-bold text-white">1. Données collectées</h2>
           <p>
             Compte créé via Discord uniquement (pas de mot de passe FMX) : pseudo,
-            identifiant et avatar Discord. Commandes : pack, montant, moyen de paiement,
-            statut. Les rapports UserDiag échangés servent uniquement au diagnostic.
+            identifiant, email et avatar Discord. Configuration matérielle renseignée
+            volontairement dans le profil, données techniques de session (IP, navigateur),
+            et historique de commandes (pack, montant, moyen de paiement, statut).
+            Les rapports UserDiag échangés sur Discord servent uniquement au diagnostic.
           </p>
         </section>
         <section className="fmx-window rounded-2xl p-5 sm:p-6">

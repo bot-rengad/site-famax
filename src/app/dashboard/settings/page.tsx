@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
 import {
   Shield, Trash2, AlertCircle, LogOut, Smartphone, Monitor,
   Settings, Download, CheckCircle
@@ -98,11 +97,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-3"
-      >
+      <div className="animate-fade-in flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-fmx-red to-fmx-red-dark flex items-center justify-center">
           <Settings className="w-7 h-7 text-fmx-white" />
         </div>
@@ -110,7 +105,7 @@ export default function SettingsPage() {
           <h1 className="font-display text-display-sm text-fmx-white">Paramètres</h1>
           <p className="text-fmx-white-dim">Ton compte Discord, tes sessions, tes données</p>
         </div>
-      </motion.div>
+      </div>
 
       {/* Tabs */}
       <Tabs value={activeTab} onChange={(v) => setActiveTab(v as typeof activeTab)}>
@@ -183,7 +178,10 @@ export default function SettingsPage() {
               <Button
                 variant="ghost"
                 className="w-full"
-                onClick={() => fetch('/api/auth/logout', { method: 'POST' }).then(() => { window.location.href = '/' })}
+                onClick={async () => {
+                  try { await fetch('/api/auth/logout', { method: 'POST' }) } catch {}
+                  window.location.href = '/'
+                }}
               >
                 <LogOut className="w-4 h-4 mr-2" />
                 Déconnexion
@@ -210,13 +208,10 @@ export default function SettingsPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {sessions.map((session, i) => (
-                    <motion.div
+                  {sessions.map((session) => (
+                    <div
                       key={session.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      className="flex items-center justify-between gap-3 p-4 rounded-xl bg-fmx-carbon/50 border border-fmx-border/50"
+                      className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-fmx-carbon/50 border border-fmx-border/50"
                     >
                       <div className="flex min-w-0 items-center gap-4">
                         <div className={cn(
@@ -255,7 +250,7 @@ export default function SettingsPage() {
                       {session.current && (
                         <Badge variant="green" dot size="sm" className="shrink-0">Actuelle</Badge>
                       )}
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -275,8 +270,8 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-8">
               <div className="p-4 rounded-xl bg-fmx-red/5 border border-fmx-red/20">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="min-w-0">
                     <p className="font-display font-medium text-fmx-red">Supprimer mon compte</p>
                     <p className="text-fmx-white-dim text-sm mt-1">
                       Supprime définitivement ton compte et toutes tes données.
@@ -286,7 +281,7 @@ export default function SettingsPage() {
                   <Button
                     variant="danger"
                     onClick={() => setShowDeleteModal(true)}
-                    className="whitespace-nowrap"
+                    className="shrink-0 sm:whitespace-nowrap"
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
                     Supprimer mon compte

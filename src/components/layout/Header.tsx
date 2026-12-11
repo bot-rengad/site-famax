@@ -187,15 +187,15 @@ export function Header() {
                 </svg>
                 Login Discord
               </Link>
-              <a
-                href="/api/auth/discord"
+              <Link
+                href="/auth/login"
                 aria-label="Login Discord"
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-[#5865F2] text-white transition-colors hover:bg-[#4752C4] min-[480px]:hidden"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M19.73 4.87a18.2 18.2 0 0 0-4.5-1.42c-.22.4-.42.83-.6 1.27a16.13 16.13 0 0 0-4.56 0c-.18-.44-.38-.87-.6-1.27a18.18 18.18 0 0 0-4.5 1.42C2.53 9.1 1.67 13.2 1.89 17.27a18.43 18.43 0 0 0 5.52 2.78c.44-.6.83-1.23 1.14-1.9a12.4 12.4 0 0 1-1.8-.86c.15-.11.3-.22.44-.35a12.9 12.9 0 0 0 6.6 0c.14.13.29.24.44.35a12.4 12.4 0 0 1-1.8.86c.31.67.7 1.3 1.14 1.9a18.43 18.43 0 0 0 5.52-2.78c.37-4.74-1.02-8.84-1.35-10.4ZM9.39 14.55c-1.02 0-1.86-.94-1.86-2.09 0-1.15.82-2.09 1.86-2.09 1.03 0 1.87.94 1.87 2.09 0 1.15-.84 2.09-1.87 2.09Zm5.16 0c-1.02 0-1.86-.94-1.86-2.09 0-1.15.82-2.09 1.86-2.09 1.03 0 1.87.94 1.87 2.09 0 1.15-.84 2.09-1.87 2.09Z" />
                 </svg>
-              </a>
+              </Link>
             </>
           )}
           <Link
@@ -236,13 +236,6 @@ export function Header() {
               className="rounded-xl px-3 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-fmx-gray transition-all duration-150 hover:translate-x-1 hover:bg-white/5 hover:text-white"
             >
               Test écran
-            </Link>
-            <Link
-              href="/#avis"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-3.5 text-sm font-semibold uppercase tracking-[0.12em] text-fmx-gray transition-all duration-150 hover:translate-x-1 hover:bg-white/5 hover:text-white"
-            >
-              Avis clients
             </Link>
             <Link
               href="/#faq"
@@ -296,13 +289,13 @@ export function Header() {
                 >
                   Espace client
                 </Link>
-                <a
-                  href="/api/auth/discord"
+                <Link
+                  href="/auth/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl bg-[#5865F2] px-3 py-3.5 text-center text-sm font-bold text-white"
+                  className="rounded-xl bg-[#5865F2] px-3 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-[#4752C4]"
                 >
                   Login Discord
-                </a>
+                </Link>
               </>
             )}
           </div>

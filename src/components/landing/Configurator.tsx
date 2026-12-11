@@ -480,56 +480,62 @@ export function Configurator({ onOrder }: ConfiguratorProps) {
           <div className="min-h-0 flex-1">
             <PcViewer3D fps={fps} gain={result.gain} refreshHz={refreshHz} gameLabel={`${game} • ${resolution}`} />
           </div>
-          {/* Panneau résultats détaillés */}
+          {/* Panneau résultats HUD détaillés */}
           <div className="mt-3 grid shrink-0 grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-center">
-              <div className="text-[11px] uppercase tracking-wider text-fmx-gray">Avant FMX</div>
-              <div className="text-[21px] font-extrabold leading-tight text-fmx-gray">{result.avgStock}</div>
+            <div className="rounded-xl border border-white/[0.09] bg-[#101014] p-3 text-center transition-colors hover:border-white/20">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-fmx-gray">Avant FMX</div>
+              <div className="mt-0.5 font-mono text-[22px] font-extrabold leading-tight tabular-nums text-fmx-white-dim">{result.avgStock}</div>
               <div className="text-[11px] text-fmx-gray">FPS moyens</div>
             </div>
-            <div className="rounded-xl border border-fmx-red/30 bg-fmx-red/[0.07] p-3 text-center">
-              <div className="text-[11px] uppercase tracking-wider text-fmx-red">Après FMX</div>
-              <div className="text-[21px] font-extrabold leading-tight text-white">{result.avg}</div>
-              <div className="text-[11px] text-green-400">+{result.gain} FPS</div>
+            <div className="rounded-xl border border-fmx-red/40 bg-fmx-red/[0.09] p-3 text-center shadow-[0_0_24px_rgba(255,26,26,0.12)] transition-colors hover:border-fmx-red/60">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-fmx-red">Après FMX</div>
+              <div className="mt-0.5 font-mono text-[22px] font-extrabold leading-tight tabular-nums text-white">{result.avg}</div>
+              <div className="font-mono text-[11px] font-bold tabular-nums text-green-400">+{result.gain} FPS</div>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-center">
-              <div className="text-[11px] uppercase tracking-wider text-fmx-gray">1% Low</div>
-              <div className="text-[21px] font-extrabold leading-tight text-white">{result.low1}</div>
+            <div className="rounded-xl border border-white/[0.09] bg-[#101014] p-3 text-center transition-colors hover:border-white/20">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-fmx-gray">1% Low</div>
+              <div className="mt-0.5 font-mono text-[22px] font-extrabold leading-tight tabular-nums text-white">{result.low1}</div>
               <div className="text-[11px] text-fmx-gray">fluidité min</div>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-center">
-              <div className="text-[11px] uppercase tracking-wider text-fmx-gray">Limite</div>
-              <div className={`text-[18px] font-extrabold leading-tight ${result.bottleneck === 'Équilibré' ? 'text-green-400' : 'text-yellow-400'}`}>{result.bottleneck}</div>
-              <div className="text-[11px] text-fmx-gray">{result.bottleneck === 'Équilibré' ? 'config équilibrée' : `bridé ${result.bottleneck} · ${result.bottleneckPct}%`}</div>
+            <div className="rounded-xl border border-white/[0.09] bg-[#101014] p-3 text-center transition-colors hover:border-white/20">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-fmx-gray">Limite</div>
+              <div className={`mt-0.5 text-[18px] font-extrabold leading-tight ${result.bottleneck === 'Équilibré' ? 'text-green-400' : 'text-yellow-400'}`}>{result.bottleneck}</div>
+              <div className="text-[11px] tabular-nums text-fmx-gray">{result.bottleneck === 'Équilibré' ? 'config équilibrée' : `bridé ${result.bottleneck} · ${result.bottleneckPct}%`}</div>
             </div>
           </div>
           {result.stutterRisk && (
-            <p className="mt-2 shrink-0 rounded-xl border border-yellow-500/20 bg-yellow-500/[0.06] p-2 text-center text-[11px] text-yellow-200/90">
+            <p className="mt-2 shrink-0 rounded-xl border border-yellow-500/25 bg-yellow-500/[0.07] p-2.5 text-center text-[11.5px] text-yellow-200">
               ⚠ 8 Go de RAM détectés — risque élevé de stutters. 16 Go minimum recommandé pour le compétitif.
             </p>
           )}
-          {/* Latence système estimée — avant / après opti */}
-          <div className="mt-2.5 shrink-0 rounded-xl border border-blue-500/20 bg-blue-500/[0.05] p-3">
+          {/* Latence système estimée — HUD avant / après opti */}
+          <div className="mt-2.5 shrink-0 rounded-xl border border-blue-500/25 bg-[#0e1118] p-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">Latence système estimée</span>
-              <span className="text-[10px] text-fmx-gray">clic → image • indicatif</span>
+              <span className="text-[10.5px] text-fmx-gray">clic → image • indicatif</span>
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg border border-white/[0.08] bg-black/40 p-2">
-                <div className="text-[10px] uppercase tracking-wider text-fmx-gray">Avant</div>
-                <div className="text-[19px] font-extrabold leading-tight text-fmx-gray">{latency.before}<span className="text-[12px] font-bold"> ms</span></div>
+            <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg border border-white/[0.08] bg-black/50 p-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-fmx-gray">Avant</div>
+                <div className="font-mono text-[19px] font-extrabold leading-tight tabular-nums text-fmx-gray">{latency.before}<span className="text-[12px] font-bold"> ms</span></div>
               </div>
-              <div className="rounded-lg border border-green-500/30 bg-green-500/[0.07] p-2">
-                <div className="text-[10px] uppercase tracking-wider text-green-400">Après</div>
-                <div className="text-[19px] font-extrabold leading-tight text-white">{latency.after}<span className="text-[12px] font-bold"> ms</span></div>
+              <div className="rounded-lg border border-green-500/30 bg-green-500/[0.08] p-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-green-400">Après</div>
+                <div className="font-mono text-[19px] font-extrabold leading-tight tabular-nums text-white">{latency.after}<span className="text-[12px] font-bold"> ms</span></div>
               </div>
-              <div className="rounded-lg border border-fmx-red/30 bg-fmx-red/[0.07] p-2">
-                <div className="text-[10px] uppercase tracking-wider text-fmx-red">Gagnée</div>
-                <div className="text-[19px] font-extrabold leading-tight text-green-400">−{latency.saved}<span className="text-[12px] font-bold"> ms</span></div>
-                <div className="text-[10px] font-bold text-green-400">−{latency.pct}%</div>
+              <div className="rounded-lg border border-fmx-red/35 bg-fmx-red/[0.08] p-2">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-fmx-red">Gagnée</div>
+                <div className="font-mono text-[19px] font-extrabold leading-tight tabular-nums text-green-400">−{latency.saved}<span className="text-[12px] font-bold"> ms</span></div>
+                <div className="font-mono text-[10px] font-bold tabular-nums text-green-400">−{latency.pct}%</div>
               </div>
             </div>
-            <p className="mt-1.5 text-center text-[10px] leading-snug text-fmx-gray">
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-green-500 to-fmx-red transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.max(15, latency.pct * 1.8))}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-center text-[10.5px] leading-snug text-fmx-gray">
               Moins de file d’attente + système allégé : tes actions partent plus vite à l’écran.
             </p>
           </div>
@@ -648,13 +654,13 @@ export function Configurator({ onOrder }: ConfiguratorProps) {
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-gray-300">
               Ce qui est inclus
             </label>
-            <div className="mb-2 flex gap-2">
+            <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {([15, 20, 25, 50] as const).map(o => (
                 <button
                   key={o}
                   onClick={() => setOffer(o)}
-                  className={`min-h-[44px] flex-1 rounded-full py-2.5 text-xs font-extrabold transition-all duration-150 hover:scale-105 ${
-                    offer === o ? 'border border-fmx-red bg-fmx-red text-white hover:shadow-[0_0_18px_rgba(255,26,26,0.45)]' : 'border border-white/[0.08] bg-white/[0.06] text-fmx-gray hover:border-white/25 hover:text-white'
+                  className={`min-h-[44px] rounded-full px-2 py-2.5 text-xs font-extrabold transition-all duration-150 hover:scale-[1.03] ${
+                    offer === o ? 'border border-fmx-red bg-fmx-red text-white shadow-[0_6px_20px_rgba(255,26,26,0.35)] hover:shadow-[0_0_20px_rgba(255,26,26,0.5)]' : 'border border-white/[0.09] bg-white/[0.05] text-fmx-gray hover:border-white/25 hover:text-white'
                   }`}
                 >
                   {o === 15 ? 'Express 15€' : o === 20 ? 'Windows 20€' : o === 25 ? 'Complet 25€' : 'Ultime 50€'}
@@ -683,12 +689,12 @@ export function Configurator({ onOrder }: ConfiguratorProps) {
           </div>
 
           {/* Prix + CTA */}
-          <div className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl border border-fmx-red/20 px-4 py-2.5" style={{ background: 'linear-gradient(135deg, #111113, #1a0a0a)' }}>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-fmx-red/25 px-4 py-3" style={{ background: 'linear-gradient(135deg, #111115, #1b0a0c)' }}>
             <div className="flex items-baseline gap-2">
-              <strong className="text-[24px] leading-none text-white">{offer}€</strong>
-              <span className="text-[11px] text-fmx-gray">paiement unique</span>
+              <strong className="font-display text-[26px] leading-none tabular-nums text-white">{offer}€</strong>
+              <span className="text-[11.5px] text-fmx-gray">paiement unique</span>
             </div>
-            <button onClick={() => onOrder(offer === 15 ? 'EXPRESS' : offer === 20 ? 'WINDOWS' : offer === 25 ? 'COMPLET' : 'ULTIME')} className="min-h-[44px] rounded-full bg-fmx-red px-5 py-2.5 text-sm font-bold text-white transition-all duration-150 hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,26,26,0.5)]">
+            <button onClick={() => onOrder(offer === 15 ? 'EXPRESS' : offer === 20 ? 'WINDOWS' : offer === 25 ? 'COMPLET' : 'ULTIME')} className="min-h-[44px] rounded-full bg-fmx-red px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(255,26,26,0.35)] transition-all duration-150 hover:scale-[1.03] hover:shadow-[0_0_24px_rgba(255,26,26,0.55)] hover:brightness-110">
               Commander →
             </button>
           </div>

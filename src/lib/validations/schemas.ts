@@ -52,16 +52,16 @@ export const changePasswordSchema = z.object({
 
 // Profile schemas
 export const profileSchema = z.object({
-  cpu: z.string().optional(),
-  gpu: z.string().optional(),
-  ram: z.string().optional(),
-  motherboard: z.string().optional(),
-  storage: z.string().optional(),
-  os: z.string().optional(),
-  favoriteGame: z.string().optional(),
-  monitorRefresh: z.string().optional(),
-  mouseDPI: z.string().optional(),
-  keyboardPolling: z.string().optional(),
+  cpu: z.string().max(120).optional(),
+  gpu: z.string().max(120).optional(),
+  ram: z.string().max(120).optional(),
+  motherboard: z.string().max(120).optional(),
+  storage: z.string().max(120).optional(),
+  os: z.string().max(120).optional(),
+  favoriteGame: z.string().max(120).optional(),
+  monitorRefresh: z.string().max(40).optional(),
+  mouseDPI: z.string().max(40).optional(),
+  keyboardPolling: z.string().max(40).optional(),
   // Champs remplis par la détection automatique du navigateur
   cpuCores: z.number().int().min(1).max(512).nullable().optional(),
   gpuRenderer: z.string().max(500).nullable().optional(),

@@ -51,9 +51,9 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'refund',
-    keywords: ['rembours', 'garantie', 'remboursement', 'annuler', 'rembourser', 'arnaque', 'fiable', 'serieux'],
+    keywords: ['rembours', 'garantie', 'remboursement', 'annuler', 'rembourser', 'arnaque', 'fiable', 'serieux', 'marche pas', 'change rien'],
     answer: () =>
-      "Conditions claires : aucun remboursement une fois le travail commencé (sauf si aucune différence constatée après l'optimisation), suivi garanti 30 jours, et fin du support si tu réinitialises ton PC sans nous prévenir. Avant de payer, tu reçois un avis honnête basé sur ton diagnostic UserDiag — on ne te vend rien si ça ne vaut pas le coup pour ta config.",
+      "Conditions claires : aucun remboursement une fois le travail commencé (sauf si aucune différence constatée après l'optimisation), suivi garanti 30 jours (à vie pour le Pack Ultime), et fin du support si tu réinitialises ton PC sans nous prévenir. Avant d'intervenir, le staff analyse ton UserDiag pour te donner un retour honnête sur ton setup.",
     quickReplies: ['Voir les résultats', 'Comment te contacter ?'],
   },
   {
@@ -84,7 +84,7 @@ const INTENTS: Intent[] = [
       } else {
         details = "\n\nL'optimisation s'adapte automatiquement à ta configuration détectée par le site."
       }
-      return `Oui, FMX fonctionne sur toutes les configurations Windows${details}\n\nLe guide du panel client est personnalisé selon TON matériel exact. Tu peux voir ta config détectée juste au-dessus, et la compléter dans ton espace client après achat.`
+      return `Oui, FMX fonctionne sur toutes les configurations Windows${details}\n\nL'optimisation est faite à la main en direct par un technicien selon TON matériel exact. Tu peux aussi enregistrer ta config dans ton espace client pour préparer l'intervention.`
     },
     quickReplies: ['Ça coûte combien ?', 'Windows 11 ok ?', 'Je commande où ?'],
   },
@@ -97,7 +97,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'delivery',
-    keywords: ['livraison', 'delai', 'rapide', 'instantane', 'quand', 'recevoir', 'acces', 'combien de temps', 'duree', 'dure ', 'creneau', 'rendez vous', 'disponible', 'attente'],
+    keywords: ['livraison', 'delai', 'rapide', 'instantane', 'quand', 'recevoir', 'acces', 'combien de temps', 'duree', 'creneau', 'rendez vous', 'disponible', 'attente'],
     answer: () =>
       "C'est rapide : diagnostic UserDiag 5 min, intervention 15 min à distance avec toi devant ton écran. Une fois ta commande validée, le staff te cale un créneau sur Discord — demande les dispos dans ton ticket.",
     quickReplies: ['Je commande où ?', 'C’est quoi UserDiag ?'],
@@ -168,7 +168,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'network_wifi',
-    keywords: ['wifi', 'ethernet', 'cable', 'fibre', 'box internet', 'debit', 'deco ', 'deconnexion'],
+    keywords: ['wifi', 'ethernet', 'cable', 'fibre', 'box internet', 'debit', 'deconnexion', 'coupure'],
     answer: () =>
       "En compétitif, joue en câble Ethernet, jamais en WiFi — ça règle la majorité des instabilités réseau. La stabilisation et les pertes de paquets, c'est inclus dans l'opti.",
     quickReplies: ['Et mon ping ?', 'Ça coûte combien ?'],
@@ -184,14 +184,14 @@ const INTENTS: Intent[] = [
     id: 'upgrade',
     keywords: ['upgrade', 'upgrader', 'ameliorer', 'changer de composant', 'conseil', 'quel composant', 'nouveau pc', 'nouvelle config', 'vaut le coup'],
     answer: () =>
-      "Avant d'acheter quoi que ce soit : estimateur FPS du site + diagnostic UserDiag (5 min, gratuit). Le staff te dit honnêtement si un upgrade vaut le coup ou si une opti à 15-25€ suffit — on ne vend jamais une opti inutile.",
+      "Avant d'acheter quoi que ce soit : teste l'estimateur FPS du site et lance un diagnostic UserDiag (5 min, gratuit). Le staff analyse ton setup sur Discord et te conseille honnêtement sur la meilleure option.",
     quickReplies: ['Bottleneck ?', 'C’est quoi UserDiag ?', 'Voir les prix'],
   },
   {
     id: 'periph',
     keywords: ['souris', 'dpi', 'clavier', 'polling', 'sensibilite', 'visee'],
     answer: () =>
-      "Calibrage souris/clavier et périphériques : option +5€ (incluse dans le Pack Ultime). En attendant, vérifie déjà ton DPI et la fréquence de ton écran dans les paramètres Windows.",
+      "Calibrage souris/clavier et périphériques : inclus dans le **Pack Ultime (50€)**. En attendant, vérifie déjà ton DPI et la fréquence de ton écran dans les paramètres Windows.",
     quickReplies: ['Voir les prix', 'Latence souris ?'],
   },
   {
@@ -218,7 +218,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: 'overclock',
-    keywords: ['overclock', 'overclocking', 'undervolt', 'undervolting', ' oc', ' uv'],
+    keywords: ['overclock', 'overclocking', 'undervolt', 'undervolting', 'uvoc'],
     answer: () =>
       "Undervolt & overclocking : plus de perfs pour moins de chauffe, mais mal fait, ça plante. C'est pour ça que c'est le staff qui le fait, avec le Pack Undervolt & OC (20€) — réglages progressifs et testés, zéro risque matériel.",
     quickReplies: ['Voir les prix', 'C’est risqué ?'],
@@ -234,7 +234,7 @@ const INTENTS: Intent[] = [
     id: 'stream',
     keywords: ['stream', 'streamer', 'obs', 'twitch', 'tiktok live', 'enregistrement', 'enregistrer', 'clip'],
     answer: () =>
-      "Streamer sans perdre de FPS, ça se règle : option Configuration Stream +7€ avec n'importe quel pack. Précise-le au staff dans ton ticket.",
+      "Streamer sans perdre de FPS, ça se règle : la configuration stream (OBS / TikTok Live) est incluse dans le **Pack Ultime (50€)**. Pour un besoin spécifique, demande directement au staff dans ton ticket Discord.",
     quickReplies: ['Voir les prix', 'Je commande où ?'],
   },
   {
@@ -290,7 +290,7 @@ const INTENTS: Intent[] = [
     id: 'contact',
     keywords: ['contact', 'support', 'aide', 'discord', 'telegram', 'email', 'mail', 'joindre', 'question', 'humain', 'ticket', 'ouvrir un ticket', 'creer un ticket', 'serveur', 'rejoindre', 'invite'],
     answer: () =>
-      "Rejoins le Discord (discord.gg/fmx) et ouvre un ticket avec ton rapport UserDiag — réponse du staff, suivi 30 jours après l'intervention. Tu peux aussi discuter de ta commande depuis ton espace client.",
+      "Rejoins le Discord (discord.gg/fmx) et ouvre un ticket avec ton numéro de commande ou ton rapport UserDiag — toute la communication, l'envoi des preuves et le suivi se passent uniquement sur Discord.",
     quickReplies: ['Je commande où ?', 'C’est quoi UserDiag ?'],
   },
   {

@@ -59,9 +59,14 @@ function isRateLimited(ip: string, pathname: string): { limited: boolean; retryA
     return { limited: true, retryAfter: Math.max(1, retryAfter) }
   }
   times.push(now)
-  // Anti-fuite mémoire : borne le tableau
+  // Anti-fuite mémoire : borne le tableau + purge périodique des vieilles clés IP
   if (times.length > rule.limit * 2) times.splice(0, times.length - rule.limit * 2)
   hits.set(key, times)
+  if (hits.size > 500) {
+    hits.forEach((arr, k) => {
+      if (arr.length === 0 || arr[arr.length - 1] < now - 120_000) hits.delete(k)
+    })
+  }
   return { limited: false, retryAfter: 0 }
 }
 
@@ -116,7 +121,7 @@ export async function middleware(request: NextRequest) {
     pathname === '/favicon.ico' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
-    /\.(ico|png|jpg|jpeg|webp|avif|svg|css|js|woff2?)$/.test(pathname)
+    (!pathname.startsWith('/api/') && /\.(ico|png|jpg|jpeg|webp|avif|svg|css|js|woff2?)$/.test(pathname))
   ) {
     return NextResponse.next()
   }
@@ -169,10 +174,14 @@ export async function middleware(request: NextRequest) {
       if (pathname.startsWith('/api/')) {
         const res = NextResponse.json({ error: 'Session expirée' }, { status: 401 })
         res.cookies.delete('fmx_session')
+        res.cookies.delete('fmx_logged_in')
         return res
       }
-      const response = NextResponse.redirect(new URL('/auth/login', request.url))
+      const loginUrl = new URL('/auth/login', request.url)
+      loginUrl.searchParams.set('redirect', pathname + request.nextUrl.search)
+      const response = NextResponse.redirect(loginUrl)
       response.cookies.delete('fmx_session')
+      response.cookies.delete('fmx_logged_in')
       return response
     }
 

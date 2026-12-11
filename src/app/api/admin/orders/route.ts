@@ -16,9 +16,8 @@ export async function GET() {
     const orders = await prisma.order.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        user: { select: { email: true, name: true, discordUsername: true, discordId: true } },
+        user: { select: { email: true, name: true, discordUsername: true, discordGlobalName: true, discordId: true } },
         license: { select: { key: true, status: true } },
-        _count: { select: { messages: true } },
       },
     })
 
@@ -30,7 +29,7 @@ export async function GET() {
 }
 
 // Validation staff : après vérification de la preuve sur Discord.
-// PAID → génère la licence + notifie. CANCELLED → annule la commande.
+// PAID → génère la licence + notifie. COMPLETED → intervention terminée. CANCELLED → annule la commande.
 export async function PATCH(request: NextRequest) {
   try {
     const session = await requireAdmin()
@@ -42,8 +41,8 @@ export async function PATCH(request: NextRequest) {
     const orderId: string | undefined = body?.orderId
     const action: string | undefined = body?.action
 
-    if (!orderId || (action !== 'PAID' && action !== 'CANCELLED')) {
-      return NextResponse.json({ error: 'orderId + action (PAID|CANCELLED) requis' }, { status: 400 })
+    if (!orderId || (action !== 'PAID' && action !== 'CANCELLED' && action !== 'COMPLETED')) {
+      return NextResponse.json({ error: 'orderId + action (PAID|COMPLETED|CANCELLED) requis' }, { status: 400 })
     }
 
     const order = await prisma.order.findUnique({
@@ -75,6 +74,32 @@ export async function PATCH(request: NextRequest) {
         }),
       ])
       return NextResponse.json({ order: updated, message: 'Commande annulée (licence révoquée si existante)' })
+    }
+
+    if (action === 'COMPLETED') {
+      if (order.status === 'COMPLETED') {
+        return NextResponse.json({ order, licenseKey: order.licenseKey, message: 'Commande déjà terminée' })
+      }
+      if (order.status !== 'PAID') {
+        return NextResponse.json(
+          { error: 'Valide d’abord le paiement avant de marquer la commande terminée.' },
+          { status: 409 }
+        )
+      }
+      const [updated] = await prisma.$transaction([
+        prisma.order.update({
+          where: { id: order.id },
+          data: { status: 'COMPLETED', completedAt: new Date() },
+        }),
+        prisma.activityLog.create({
+          data: {
+            userId: order.userId,
+            action: 'ORDER_COMPLETED',
+            details: `Intervention terminée par ${session.userId} - ${order.orderNumber}`,
+          },
+        }),
+      ])
+      return NextResponse.json({ order: updated, licenseKey: updated.licenseKey, message: 'Commande marquée comme terminée' })
     }
 
     if (order.status === 'COMPLETED' || order.status === 'PAID') {

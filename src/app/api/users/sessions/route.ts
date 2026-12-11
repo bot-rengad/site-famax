@@ -10,46 +10,53 @@ export async function GET() {
     }
 
     const sessions = await prisma.session.findMany({
-      where: { userId: session.userId },
+      where: {
+        userId: session.userId,
+        expiresAt: { gt: new Date() },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
         userAgent: true,
         ipAddress: true,
         createdAt: true,
+        lastSeen: true,
         expiresAt: true,
       },
     })
 
-    // Session courante retrouvée via le token du cookie (colonne `token`) :
-    // le frontend peut ainsi la marquer et masquer son bouton de révocation.
+    // Session courante retrouvée via le token du cookie (colonne `token`)
     const currentDb = session.sessionId
       ? await prisma.session.findUnique({ where: { token: session.sessionId }, select: { id: true } }).catch(() => null)
       : null
 
-    // Parse user agent for device info
     const sessionsWithInfo = sessions.map(s => {
       const ua = s.userAgent || ''
       let deviceType = 'desktop'
       let browser = 'Inconnu'
       let os = 'Inconnu'
 
-      if (/mobile|android|iphone|ipad/i.test(ua)) deviceType = 'mobile'
-      else if (/tablet/i.test(ua)) deviceType = 'tablet'
+      if (/ipad|tablet/i.test(ua)) deviceType = 'tablet'
+      else if (/mobile|android|iphone/i.test(ua)) deviceType = 'mobile'
 
-      if (/chrome/i.test(ua)) browser = 'Chrome'
+      // Ordre important : Edge contient "Chrome", Chrome contient "Safari"
+      if (/edg\//i.test(ua)) browser = 'Edge'
+      else if (/opr\/|opera/i.test(ua)) browser = 'Opera'
       else if (/firefox/i.test(ua)) browser = 'Firefox'
+      else if (/chrome|crios/i.test(ua)) browser = 'Chrome'
       else if (/safari/i.test(ua)) browser = 'Safari'
-      else if (/edge/i.test(ua)) browser = 'Edge'
 
-      if (/windows/i.test(ua)) os = 'Windows'
+      // Ordre important : iOS contient "like Mac OS X", Android contient "Linux"
+      if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS'
+      else if (/android/i.test(ua)) os = 'Android'
+      else if (/windows/i.test(ua)) os = 'Windows'
       else if (/mac os/i.test(ua)) os = 'macOS'
       else if (/linux/i.test(ua)) os = 'Linux'
-      else if (/android/i.test(ua)) os = 'Android'
-      else if (/iphone|ipad/i.test(ua)) os = 'iOS'
 
       return {
         ...s,
+        lastActivity: s.lastSeen || s.createdAt,
+        ip: s.ipAddress || 'Inconnue',
         deviceType,
         browser,
         os,
@@ -78,8 +85,6 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'ID de session requis' }, { status: 400 })
     }
 
-    // Retrouve la session courante en DB via le token du cookie (colonne `token`),
-    // puis compare les `id` — comparer `?id=` (cuid) au `sessionId` (uuid) ne marche jamais.
     const current = session.sessionId
       ? await prisma.session.findUnique({ where: { token: session.sessionId }, select: { id: true } })
       : null

@@ -7,6 +7,11 @@ async function doLogout() {
     const session = await getSession()
 
     if (session?.userId) {
+      if (session.sessionId) {
+        await prisma.session.deleteMany({
+          where: { token: session.sessionId, userId: session.userId },
+        })
+      }
       await prisma.activityLog.create({
         data: {
           userId: session.userId,

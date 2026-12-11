@@ -39,7 +39,7 @@ export default function HomePage() {
   const [selectedPlan, setSelectedPlan] = useState<PlanId | null>(null)
 
   // Tous les boutons Commander mènent à la page commande du dashboard
-  // (pack → options → paiement → suivi + chat). Le pack sélectionné est
+  // (pack → paiement → N° copiable & ticket Discord). Le pack sélectionné est
   // transmis en query pour ne pas le perdre. Pas de compte ? login Discord sur place.
   const handleOrder = (plan?: PlanId | null) => {
     const pack = plan ?? selectedPlan

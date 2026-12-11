@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Save, Cpu, Monitor, MemoryStick, HardDrive, Cpu as CpuIcon, Wifi, Gamepad2, MousePointer, Keyboard, CheckCircle, Loader2, ScanLine } from 'lucide-react'
+import Link from 'next/link'
+import { Save, Cpu as CpuIcon, Monitor, MemoryStick, HardDrive, Wifi, Gamepad2, MousePointer, CheckCircle, ScanLine } from 'lucide-react'
 import { cn } from '@/lib/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -139,18 +139,14 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-      >
+      <div className="animate-fade-in flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-display text-display-sm text-fmx-white mb-1">Mon Profil Hardware</h1>
           <p className="text-fmx-white-dim">
             Configure ton setup pour des recommandations d&apos;optimisation précises et personnalisées.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={handleDetect} loading={detecting} disabled={detecting || saving}>
             <ScanLine className={cn('w-4 h-4 mr-2', detecting && 'animate-pulse')} />
             {detecting ? 'Détection...' : 'Détecter ma config'}
@@ -160,14 +156,11 @@ export default function ProfilePage() {
             {saving ? 'Sauvegarde...' : saved ? 'Sauvegardé' : 'Sauvegarder'}
           </Button>
         </div>
-      </motion.div>
+      </div>
 
       {/* Résultat de la détection automatique */}
       {detected && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
+        <div className="animate-fade-in">
           <Card variant="glass" padding="lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -196,25 +189,20 @@ export default function ProfilePage() {
                   {formData.autoDetected && <Badge variant="green" dot>Config synchronisée avec ton profil</Badge>}
                   {!detected.gpuModel && (
                     <span className="text-xs text-fmx-gray">
-                      Certaines infos (modèle CPU exact, quantité RAM précise) ne sont pas exposées par le navigateur : complétez-les manuellement.
+                      Certaines infos (modèle CPU exact, quantité RAM précise) ne sont pas exposées par le navigateur : complète-les manuellement.
                     </span>
                   )}
                 </div>
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {/* Grid Cards */}
       <div className="grid lg:grid-cols-3 gap-6">
         {/* CPU / GPU / RAM */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="lg:col-span-2 space-y-6"
-        >
+        <div className="lg:col-span-2 space-y-6">
           <Card variant="glass" padding="lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -294,7 +282,7 @@ export default function ProfilePage() {
                 onChange={handleChange}
                 options={hardwareOptions.ram.map(o => ({ value: o, label: o }))}
                 placeholder="Sélectionne ta RAM"
-                hint="Incluez fréquence et timings (ex: CL30) si possible"
+                hint="Indique fréquence et timings (ex: CL30) si possible"
               />
               {formData.ram === 'Autre...' && (
                 <Input
@@ -324,15 +312,10 @@ export default function ProfilePage() {
               )}
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
 
         {/* Sidebar: OS, Jeu, Périphériques */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="space-y-6"
-        >
+        <div className="space-y-6">
           <Card variant="glass" padding="lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -425,7 +408,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <Button variant="ghost" fullWidth className="justify-start gap-3 py-3 hover:bg-yellow-500/10" asChild>
-                <a href="/dashboard/ai-assistant">
+                <Link href="/dashboard/ai-assistant">
                   <span className="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center">
                     <Gamepad2 className="w-5 h-5 text-yellow-400" />
                   </span>
@@ -433,11 +416,11 @@ export default function ProfilePage() {
                     <p className="font-medium text-fmx-white">Assistant IA</p>
                     <p className="text-xs text-fmx-gray">Diagnostiquer un problème</p>
                   </div>
-                </a>
+                </Link>
               </Button>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       </div>
     </div>
   )

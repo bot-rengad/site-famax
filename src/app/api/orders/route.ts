@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db/prisma'
 import { orderSchema } from '@/lib/validations/schemas'
 import { generateOrderNumber } from '@/lib/auth/jwt'
 import { notifyNewOrder } from '@/lib/discord-notify'
-import { PACKAGES, ADDONS } from '@/types'
+import { PACKAGES } from '@/types'
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,18 +26,16 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { packageType, paymentMethod, addons } = validation.data
+    const { packageType, paymentMethod } = validation.data
     const pkg = PACKAGES.find(p => p.id === packageType)
 
     if (!pkg) {
       return NextResponse.json({ error: 'Pack invalide' }, { status: 400 })
     }
 
-    // Add-ons interdits en Ultime (déjà tout inclus) — et total TOUJOURS
-    // recalculé côté serveur, jamais celui envoyé par le client.
-    const cleanAddons = packageType === 'ULTIME' ? [] : (addons || [])
-    const amount =
-      pkg.price + cleanAddons.reduce((sum, id) => sum + (ADDONS.find(a => a.id === id)?.price ?? 0), 0)
+    // Plus aucun add-on vendu : prix final = prix du pack uniquement (recalculé serveur).
+    const cleanAddons: string[] = []
+    const amount = pkg.price
 
     // Pseudo du client pour un N° de commande lisible (FMX-pseudo-482).
     // Ordre username d'abord (identifiant unique stable) puis globalName (affichage),
@@ -112,19 +110,16 @@ export async function POST(request: NextRequest) {
     })
 
     // Notifie le staff sur Discord (webhook logs staff) — fire & forget
-    const buyer = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { email: true, discordUsername: true, discordId: true },
-    })
+    // Réutilise buyerUpfront déjà chargé plus haut (évite une 2e requête DB identique)
     notifyNewOrder({
       orderNumber: order.orderNumber,
       packageType,
       amount,
       paymentMethod,
       addons: cleanAddons,
-      discordUsername: buyer?.discordUsername ?? null,
-      discordId: buyer?.discordId ?? null,
-      email: buyer?.email ?? '',
+      discordUsername: buyerUpfront?.discordUsername ?? null,
+      discordId: buyerUpfront?.discordId ?? null,
+      email: buyerUpfront?.email ?? '',
     }).catch(() => {})
 
     // La commande reste PENDING : c'est le staff qui la valide (via /admin)

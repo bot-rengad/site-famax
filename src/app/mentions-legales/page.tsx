@@ -23,11 +23,11 @@ export default function MentionsLegales() {
             Contact : serveur Discord <a href="https://discord.gg/fmx" target="_blank" rel="noreferrer" className="text-fmx-red hover:underline">discord.gg/fmx</a> (réponse du staff).
           </p>
         </section>
-        <section className="fmx-window rounded-2xl p-6">
+        <section className="fmx-window rounded-2xl p-5 sm:p-6">
           <h2 className="mb-2 font-bold text-white">Hébergement</h2>
           <p>Vercel Inc., 340 S Lemon Ave, Walnut, CA, USA — vercel.com.</p>
         </section>
-        <section className="fmx-window rounded-2xl p-6">
+        <section className="fmx-window rounded-2xl p-5 sm:p-6">
           <h2 className="mb-2 font-bold text-white">Propriété intellectuelle</h2>
           <p>
             L’ensemble du site (textes, visuels, logo FMX) est protégé. Toute reproduction
@@ -35,7 +35,7 @@ export default function MentionsLegales() {
             NVIDIA, AMD, Epic Games).
           </p>
         </section>
-        <section className="fmx-window rounded-2xl p-6">
+        <section className="fmx-window rounded-2xl p-5 sm:p-6">
           <h2 className="mb-2 font-bold text-white">Données personnelles</h2>
           <p>
             Voir la <Link href="/confidentialite" className="text-fmx-red hover:underline">politique de confidentialité</Link>.

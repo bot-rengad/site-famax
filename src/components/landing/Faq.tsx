@@ -5,19 +5,19 @@ import { Plus } from 'lucide-react'
 import { cn } from '@/lib/utils/helpers'
 import { Reveal } from '@/components/ui/Reveal'
 
-// FAQ — réponses courtes, le détail est dans les sections Tarifs / Paiement / Déroulé.
+// FAQ — réponses courtes et claires, suivi 100% Discord.
 const faqs = [
   {
     q: 'Comment se passe une optimisation ?',
-    a: "Diagnostic UserDiag (5 min), avis honnête de l'équipe, paiement, puis intervention de 15 minutes à distance devant ton écran. Tu testes en jeu, puis tu laisses un avis via le bot du serveur. Détail étape par étape dans « Comment ça se passe ».",
+    a: "Tu commandes ton pack sur le site, tu paies (PayPal ou virement avec ton pseudo Discord en note), puis tu ouvres un ticket sur le Discord avec ta preuve et ton rapport UserDiag. Un technicien intervient ensuite ~15 min à distance devant ton écran, et tu testes en jeu.",
   },
   {
     q: 'Combien ça coûte ?',
-    a: 'Pack Express 15€, Opti Windows 20€, Pack Undervolt & OC 20€, Pack Complet (Windows + BIOS) 25€, Pack Ultime 50€ — paiement unique, sans option. Dépannage via ticket si besoin : voir « Tarifs & prestations ».',
+    a: 'Pack Express 15€, Opti Windows 20€, Pack Undervolt & OC 20€, Pack Complet (Windows + BIOS) 25€, Pack Ultime 50€ — paiement unique, sans abonnement ni option. Besoin d’un dépannage spécifique ? Demande directement dans un ticket Discord.',
   },
   {
     q: 'Comment je paie ?',
-    a: 'PayPal (Amis & Proches) ou virement SEPA instantané, avec ton pseudo Discord en note, puis capture envoyée dans ton ticket Discord. Les coordonnées exactes s’affichent après ta commande, à l’étape paiement.',
+    a: 'PayPal (Amis & Proches) ou virement SEPA instantané, avec ton pseudo Discord en note, puis capture envoyée dans ton ticket Discord. Les coordonnées exactes s’affichent dès l’étape paiement du tunnel de commande.',
   },
   {
     q: 'Et si ça ne change rien sur mon PC ?',

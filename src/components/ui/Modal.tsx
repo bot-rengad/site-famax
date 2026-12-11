@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, ReactNode } from 'react'
+import { Fragment, ReactNode, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils/helpers'
 import { Button } from './Button'
@@ -30,6 +30,15 @@ export function Modal({
   closeOnEscape = true,
   className,
 }: ModalProps) {
+  useEffect(() => {
+    if (!isOpen || !closeOnEscape) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, closeOnEscape, onClose])
+
   if (!isOpen) return null
 
   const sizes = {
@@ -38,12 +47,6 @@ export function Modal({
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     full: 'max-w-4xl',
-  }
-
-  const handleKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && closeOnEscape) {
-      onClose()
-    }
   }
 
   const handleOverlayClick = (e: React.MouseEvent) => {
@@ -55,7 +58,7 @@ export function Modal({
   return (
     <Fragment>
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 animate-fade-in"
+        className="fixed inset-0 bg-black/80 z-50 animate-fade-in"
         onClick={handleOverlayClick}
         aria-hidden="true"
       />

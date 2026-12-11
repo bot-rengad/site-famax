@@ -78,7 +78,15 @@ async function detectGpu(): Promise<{ renderer: string | null; model: string | n
 async function detectRefreshRate(): Promise<number | null> {
   return new Promise(resolve => {
     const frames: number[] = []
-    let rafId: number
+    let rafId = 0
+    let done = false
+    const finish = (val: number | null) => {
+      if (done) return
+      done = true
+      clearTimeout(timer)
+      cancelAnimationFrame(rafId)
+      resolve(val)
+    }
 
     const tick = (now: number) => {
       frames.push(now)
@@ -87,7 +95,7 @@ async function detectRefreshRate(): Promise<number | null> {
         return
       }
       const deltas = frames.slice(1).map((t, i) => t - frames[i]).filter(d => d > 0)
-      if (deltas.length === 0) return resolve(null)
+      if (deltas.length === 0) return finish(null)
       deltas.sort((a, b) => a - b)
       // Médiane pour ignorer les pics de charge ponctuels
       const median = deltas[Math.floor(deltas.length / 2)]
@@ -95,15 +103,12 @@ async function detectRefreshRate(): Promise<number | null> {
       // Arrondit vers les fréquences standard du marché
       const standard = [60, 75, 90, 120, 144, 165, 175, 180, 200, 240, 280, 300, 360, 480, 540]
       const closest = standard.reduce((prev, curr) => (Math.abs(curr - hz) < Math.abs(prev - hz) ? curr : prev))
-      resolve(Math.abs(closest - hz) <= 12 ? closest : hz)
+      finish(Math.abs(closest - hz) <= 12 ? closest : hz)
     }
-    rafId = requestAnimationFrame(tick)
 
     // Sécurité : ne bloque jamais plus de 3 secondes
-    setTimeout(() => {
-      cancelAnimationFrame(rafId)
-      resolve(null)
-    }, 3000)
+    const timer = setTimeout(() => finish(null), 3000)
+    rafId = requestAnimationFrame(tick)
   })
 }
 

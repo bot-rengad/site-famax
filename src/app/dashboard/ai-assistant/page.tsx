@@ -87,9 +87,22 @@ export default function AIAssistantPage() {
         body: JSON.stringify({ query: text, context }),
       })
 
-      if (!res.ok) throw new Error('Erreur IA')
-
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (res.status === 403 && data?.code === 'LICENSE_REQUIRED') {
+        const lockedMessage: Message = {
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content:
+            "L'assistant IA détaillé est réservé aux clients FMX ayant une commande validée. Commande ton pack pour débloquer l'accès ou pose directement ta question sur Discord !",
+          timestamp: new Date(),
+          quickActions: [
+            { label: 'Rejoindre le Discord FMX', action: 'create_ticket' },
+          ],
+        }
+        setMessages(prev => [...prev, lockedMessage])
+        return
+      }
+      if (!res.ok) throw new Error(data?.error || 'Erreur IA')
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -160,7 +173,7 @@ export default function AIAssistantPage() {
   }
 
   return (
-    <div className="space-y-6 h-[calc(100vh-200px)] flex flex-col">
+    <div className="space-y-6 h-[calc(100dvh-200px)] min-h-[520px] flex flex-col">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -177,7 +190,7 @@ export default function AIAssistantPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setMessages([])}>
+          <Button variant="ghost" size="sm" onClick={() => { setMessages([]); setShowSuggestions(true) }}>
             <Trash2 className="w-4 h-4 mr-1" />
             Nouveau chat
           </Button>
@@ -224,7 +237,7 @@ export default function AIAssistantPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
                     onClick={() => handleQuickPrompt(prompt.query)}
-                    className="px-4 py-2 rounded-lg bg-fmx-carbon border border-fmx-border/50 text-fmx-white-dim hover:border-fmx-red/50 hover:bg-fmx-red/10 hover:text-fmx-white transition-all duration-200 text-sm text-left min-w-[200px]"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-fmx-carbon border border-fmx-border/50 text-fmx-white-dim hover:border-fmx-red/50 hover:bg-fmx-red/10 hover:text-fmx-white transition-all duration-200 text-sm text-left sm:min-w-[200px]"
                   >
                     {prompt.label}
                   </motion.button>

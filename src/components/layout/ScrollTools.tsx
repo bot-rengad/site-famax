@@ -67,7 +67,7 @@ export function ScrollTools() {
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="Retour en haut"
         className={cn(
-          'fixed bottom-40 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-[#17171b]/90 text-white shadow-lg backdrop-blur transition-all duration-300 hover:border-fmx-red/50 hover:text-fmx-red sm:bottom-24 sm:right-6',
+          'fixed bottom-40 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#121216] text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-fmx-red/50 hover:text-fmx-red hover:shadow-[0_0_20px_rgba(255,26,26,0.28)] sm:bottom-24 sm:right-6',
           showTop ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
         )}
       >

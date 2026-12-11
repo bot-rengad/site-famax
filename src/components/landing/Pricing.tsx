@@ -127,13 +127,12 @@ export function Pricing({ selectedPlan, onSelect, onOrder }: PricingProps) {
                 }
               }}
               className={cn(
-                'group relative flex h-full cursor-pointer flex-col rounded-2xl p-5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fmx-red sm:p-6',
-                'border bg-white/[0.02]',
-                'hover:-translate-y-1.5 hover:border-fmx-red/50 hover:bg-white/[0.04] hover:shadow-[0_20px_50px_rgba(255,26,26,0.18)]',
+                'fmx-window group relative flex h-full cursor-pointer flex-col rounded-2xl p-5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fmx-red sm:p-6',
+                'hover:-translate-y-1.5 hover:border-fmx-red/55 hover:shadow-[0_20px_50px_rgba(255,26,26,0.2)]',
                 isPopular
-                  ? 'border-fmx-red/60 shadow-[0_0_40px_rgba(255,26,26,0.18)] hover:shadow-[0_20px_60px_rgba(255,26,26,0.3)]'
-                  : 'border-white/[0.08]',
-                isSelected && 'border-fmx-red shadow-[0_0_40px_rgba(255,26,26,0.25)]'
+                  ? 'border-fmx-red/65 shadow-[0_0_40px_rgba(255,26,26,0.2)] hover:shadow-[0_22px_60px_rgba(255,26,26,0.32)]'
+                  : 'border-white/[0.09]',
+                isSelected && 'border-fmx-red shadow-[0_0_40px_rgba(255,26,26,0.28)]'
               )}
             >
               {isPopular && (
@@ -143,8 +142,8 @@ export function Pricing({ selectedPlan, onSelect, onOrder }: PricingProps) {
               )}
 
               <h3 className="mt-1 text-center text-[15px] font-bold uppercase tracking-wide text-white">{plan.name}</h3>
-              <div className="mt-2 text-center">
-                <span className="text-[40px] font-extrabold leading-none tracking-tight text-white transition-colors duration-200 group-hover:text-fmx-red">
+              <div className="mt-2.5 text-center">
+                <span className="font-display text-[42px] font-extrabold leading-none tracking-tight tabular-nums text-white transition-colors duration-200 group-hover:text-fmx-red">
                   {plan.price}€
                 </span>
                 <span className="ml-1.5 text-[12px] text-fmx-gray">paiement unique</span>

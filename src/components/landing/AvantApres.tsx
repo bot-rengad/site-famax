@@ -10,27 +10,30 @@ const METRICS = [
     label: 'FPS moyens — Fortnite 1080p',
     before: '~120 FPS',
     after: '~220 FPS',
+    delta: '+83 %',
     beforeW: '42%',
     afterW: '84%',
-    note: 'Exemple',
+    note: 'Exemple illustratif',
   },
   {
     icon: Activity,
     label: 'Latence système (clic → écran)',
     before: '~12,4 ms',
     after: '~6,1 ms',
+    delta: '−51 %',
     beforeW: '78%',
     afterW: '38%',
-    note: 'Exemple',
+    note: 'Exemple illustratif',
   },
   {
     icon: Thermometer,
     label: 'Température GPU en jeu',
     before: '~78 °C',
     after: '~66 °C',
+    delta: '−12 °C',
     beforeW: '82%',
     afterW: '58%',
-    note: 'Exemple',
+    note: 'Exemple illustratif',
   },
 ]
 
@@ -55,18 +58,25 @@ export function AvantApres() {
         {METRICS.map((m, i) => (
           <Reveal key={m.label} delay={i * 90} className="h-full">
           <div
-            className="group h-full rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-fmx-red/40 hover:shadow-[0_20px_50px_rgba(255,26,26,0.15)] sm:p-6"
+            className="fmx-window fmx-window-hover group flex h-full flex-col rounded-2xl p-5 sm:p-6"
           >
-            <div className="flex items-center gap-2.5">
-              <m.icon className="h-5 w-5 shrink-0 text-fmx-red" />
-              <h3 className="text-[14px] font-bold text-white">{m.label}</h3>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-fmx-red/25 bg-fmx-red/10 text-fmx-red">
+                  <m.icon className="h-4 w-4" />
+                </span>
+                <h3 className="text-[14px] font-bold leading-snug text-white">{m.label}</h3>
+              </div>
+              <span className="shrink-0 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-green-400">
+                {m.delta}
+              </span>
             </div>
 
-            <div className="mt-5 grid gap-4">
+            <div className="mt-5 grid flex-1 gap-4">
               <div>
                 <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
                   <span className="font-semibold uppercase tracking-wider text-fmx-gray">Avant</span>
-                  <b className="text-[15px] text-fmx-gray">{m.before}</b>
+                  <b className="font-mono text-[14px] tabular-nums text-fmx-gray">{m.before}</b>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
                   <div
@@ -77,27 +87,27 @@ export function AvantApres() {
               </div>
               <div>
                 <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
-                  <span className="font-extrabold uppercase tracking-wider text-fmx-red">Après</span>
-                  <b className="text-[17px] text-white">{m.after}</b>
+                  <span className="font-extrabold uppercase tracking-wider text-fmx-red">Après FMX</span>
+                  <b className="font-mono text-[17px] tabular-nums text-white">{m.after}</b>
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-fmx-red/15">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-fmx-red to-fmx-red-dark shadow-[0_0_16px_rgba(255,26,26,0.6)] transition-transform duration-200 group-hover:brightness-125"
+                    className="h-full rounded-full bg-gradient-to-r from-fmx-red to-fmx-red-dark shadow-[0_0_16px_rgba(255,26,26,0.55)] transition-all duration-200 group-hover:brightness-125"
                     style={{ ['--w' as string]: m.afterW, width: m.afterW, animation: 'fmx-bar-grow 1.2s ease-out' }}
                   />
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-[11px] uppercase tracking-[0.14em] text-zinc-600">{m.note}</p>
+            <p className="mt-4 text-[11px] uppercase tracking-[0.14em] text-fmx-gray/70">{m.note}</p>
           </div>
           </Reveal>
         ))}
       </div>
 
-      <p className="mx-auto mt-6 max-w-[720px] text-center text-[12px] leading-relaxed text-zinc-600">
+      <p className="mx-auto mt-6 max-w-[720px] text-center text-[12px] leading-relaxed text-fmx-gray/80">
         Chiffres illustratifs — chaque setup réagit différemment, aucun gain garanti.
-        Le staff te dit honnêtement ce que ton PC peut gagner avant que tu paies.
+        Le staff analyse ton PC via UserDiag et te dit honnêtement à quoi t&apos;attendre.
       </p>
 
       <Reveal className="mt-6 text-center">

@@ -61,7 +61,7 @@ export default function DashboardLayout({
       />
 
       {/* Barre unique */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-fmx-black/90">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#060608]/95">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-3 px-5 lg:px-10">
           <div className="flex items-center gap-5">
             <Link href="/dashboard" aria-label="FMx — Mon parcours">
@@ -125,8 +125,8 @@ export default function DashboardLayout({
       </header>
 
       {/* Onglets espace client — sticky sous le header, scroll horizontal sur mobile */}
-      <nav aria-label="Navigation espace client" className="sticky top-16 z-20 border-b border-white/[0.06] bg-fmx-black/85">
-        <div className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-5 py-2 lg:px-10">
+      <nav aria-label="Navigation espace client" className="sticky top-16 z-20 border-b border-white/[0.06] bg-[#060608]/95">
+        <div className="scrollbar-hide mx-auto flex max-w-[1400px] gap-1.5 overflow-x-auto px-5 py-2.5 lg:px-10">
           {DASH_TABS.map(tab => {
             const isActive =
               tab.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(tab.href)
@@ -136,10 +136,10 @@ export default function DashboardLayout({
                 href={tab.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors',
+                  'shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold transition-all duration-150',
                   isActive
-                    ? 'bg-fmx-red/15 text-white'
-                    : 'text-fmx-gray hover:bg-white/[0.06] hover:text-white'
+                    ? 'border-fmx-red/40 bg-fmx-red/15 text-white shadow-[0_0_16px_rgba(255,26,26,0.16)]'
+                    : 'border-transparent text-fmx-gray hover:bg-white/[0.06] hover:text-white'
                 )}
               >
                 {tab.label}
