@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { PAYPAL_NAME, IBAN_DISPLAY, TITULAIRE } from '@/lib/payment-info'
 
 // ============================================================
 // Moteur de chatbot FMX — 100% local, aucune clé API requise.
@@ -46,7 +47,7 @@ const INTENTS: Intent[] = [
     id: 'payment',
     keywords: ['paypal', 'carte', 'visa', 'mastercard', 'virement', 'rib', 'iban', 'moyens de paiement', 'payer', 'preuve', 'capture', 'screenshot'],
     answer: () =>
-      "Tu paies par **PayPal** (Amis & Proches vers paypal.me/poticatfn, note = ton pseudo Discord) ou **virement SEPA instantané** (IBAN BE15 3632 2722 1530, Jordan Silva, motif = ton pseudo Discord). Ensuite tu envoies la capture sur le Discord et le staff t'envoie ta clé.",
+      `Tu paies par **PayPal** (Amis & Proches vers ${PAYPAL_NAME}, note = ton pseudo Discord) ou **virement SEPA instantané** (IBAN ${IBAN_DISPLAY}, ${TITULAIRE}, motif = ton pseudo Discord). Ensuite tu envoies la capture dans ton ticket Discord et le staff valide ta commande.`,
     quickReplies: ['Je commande où ?', 'Et si ça ne marche pas ?'],
   },
   {
